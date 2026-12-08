@@ -33,6 +33,7 @@ function frame(now) {
   if (!S.paused) {
     const n = S.mode === 'play' ? S.speed : 1;
     for (let i = 0; i < n; i++) update(dt);
+    updWeather(dt);
   }
   render();
   requestAnimationFrame(frame);

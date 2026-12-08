@@ -2,7 +2,7 @@
 
 A night-time castle defense game. Stick-figure raiders march on your home: grab them and fling them
 into the air, train archers, cast spells and raise a lonely hut into a walled castle town.
-Thirty nights to survive, boss nights, an endless mode, achievements and unlockable looks.
+Thirty nights to survive, boss nights, rain, fog and snow, an endless mode, achievements and unlockable looks.
 
 ## Play
 

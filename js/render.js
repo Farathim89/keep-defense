@@ -259,6 +259,7 @@ function render() {
     }
   }
   drawLiveBack(g);
+  drawWeatherBack(g);
   g.save();
   if (S.shake > 0) g.translate(rand(-S.shake, S.shake), rand(-S.shake, S.shake) * 0.6);
   g.drawImage(castleC, 0, 0, W, H);
@@ -526,6 +527,7 @@ function render() {
     g.fillStyle = gr;
     g.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
   }
+  drawWeatherFront(g);
   g.drawImage(vigC, 0, 0, W, H);
   if (S.hurt > 0) {
     g.fillStyle = `rgba(60,10,14,${(S.hurt * 0.45).toFixed(3)})`;
@@ -597,7 +599,8 @@ function hud(g) {
     g.textAlign = 'center';
     g.font = '700 24px Cinzel, Georgia, serif';
     g.fillStyle = '#bdb5a3';
-    g.fillText((S.endless ? 'Endless · ' : '') + 'Night ' + S.night, W / 2, 42);
+    const wn = (WEATHER[S.weather] || WEATHER.clear).name;
+    g.fillText((S.endless ? 'Endless · ' : '') + 'Night ' + S.night + (wn ? ' · ' + wn : ''), W / 2, 42);
     if (S.mode === 'play') {
       const left = S.q.length + S.enemies.filter(e => !e.dead).length;
       g.font = "500 15px 'Alegreya Sans', Georgia, serif";
@@ -618,6 +621,11 @@ function hud(g) {
     g.font = "italic 500 20px 'Alegreya Sans', Georgia, serif";
     g.fillStyle = '#8f96a3';
     g.fillText(b.sub, W / 2, 262);
+    if (b.w) {
+      g.font = "italic 500 17px 'Alegreya Sans', Georgia, serif";
+      g.fillStyle = '#7f93ad';
+      g.fillText(b.w, W / 2, 288);
+    }
     g.globalAlpha = 1;
   }
   if (S.mode === 'play' && S.night === 1 && S.thrown < 2) {

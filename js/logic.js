@@ -335,7 +335,8 @@ function startNight() {
                     : S.night === 1
                       ? 'They come from the hills'
                       : 'They come again';
-  S.banner = { t: 'Night ' + S.night, sub: nw, life: 3.2 };
+  S.weather = weatherFor(S.night);
+  S.banner = { t: 'Night ' + S.night, sub: nw, w: WEATHER[S.weather].sub, life: 3.2 };
   if (S.endless && S.night >= 40) unlock('endless40');
   AU.play('horn');
   show(null);
@@ -522,8 +523,9 @@ function enemyShoot(e) {
   const wl = LV[S.lvl].wall,
     ox = e.x - 8,
     oy = e.y - 32 * e.s,
-    tx = wl - 2,
-    ty = GY - rand(30, 110),
+    blind = wxIs('fog') && rand() < 0.35, // in fog a third of their arrows fall short
+    tx = blind ? wl + rand(25, 110) : wl - 2,
+    ty = blind ? GY : GY - rand(30, 110),
     T = clamp((ox - tx) / 520, 0.5, 1.3);
   S.arrows.push({
     x: ox,

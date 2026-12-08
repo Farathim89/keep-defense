@@ -74,6 +74,7 @@ function newState() {
     bolts: [],
     def: [],
     fires: [],
+    weather: 'clear', // this night's weather (weather.js)
     q: [],
     spawnT: 0,
     clearT: -1,

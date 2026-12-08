@@ -413,7 +413,8 @@ const AU = {
     if (!this.a || this.a.state !== 'running' || SET.master <= 0 || SET.sfx <= 0) return;
     const t = this.a.currentTime;
     if (t >= (this.ct || 0)) {
-      if (calm || Math.random() < 0.25) this.chirp(t + 0.02, Math.random() < 0.5 ? 4150 : 4650);
+      const hushed = (WX.k === 'rain' || WX.k === 'snow') && WX.a > 0.3; // crickets keep quiet in rain and snow
+      if (!hushed && (calm || Math.random() < 0.25)) this.chirp(t + 0.02, Math.random() < 0.5 ? 4150 : 4650);
       this.ct = t + rand(0.8, 2.6);
     }
     const rate = Math.min(torches, 5) * 0.4 + fires * 5; // capped so a big castle doesn't crackle non-stop
@@ -715,6 +716,7 @@ const AU = {
           hiss: 0.08,
           fuse: 0.3,
           ignite: 0.25,
+          thunder: 2,
         }[k] || 0.05,
       )
     )
@@ -818,6 +820,90 @@ const AU = {
         this.noise(0.4, 700, 0.14, 'bandpass', 0.6);
         this.tone(300, 140, 0.3, 0.03, 'triangle');
         break;
+      case 'thunder':
+        this.thunder(v);
+        break;
     }
+  },
+  // Distant thunder: a crack, then a low roll that swells and rumbles away over a few seconds.
+  thunder(v) {
+    const a = this.a,
+      t = a.currentTime,
+      s = a.createBufferSource(),
+      lp = a.createBiquadFilter(),
+      g = a.createGain();
+    s.buffer = this.bedNoise();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(900, t);
+    lp.frequency.exponentialRampToValueAtTime(130, t + 0.5);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.3 * v, t + 0.05);
+    g.gain.linearRampToValueAtTime(0.16 * v, t + 0.3);
+    for (let k = 1; k < 8; k++)
+      g.gain.linearRampToValueAtTime((0.2 + 0.25 * Math.random()) * v * (1 - k / 9), t + 0.3 + k * 0.4);
+    g.gain.linearRampToValueAtTime(0, t + 3.8);
+    s.connect(lp);
+    lp.connect(g);
+    g.connect(this.fx);
+    s.start(t, Math.random() * 2);
+    s.stop(t + 4);
+  },
+  // A long noise buffer for the weather beds (long enough that its loop can't be heard)
+  bedNoise() {
+    if (this.cache.bed) return this.cache.bed;
+    const a = this.a,
+      n = a.sampleRate * 6,
+      b = a.createBuffer(1, n, a.sampleRate),
+      d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return (this.cache.bed = b);
+  },
+  // Steady weather sound: hiss of rain, or wind that rises and falls. k: weather kind, amt: 0-1
+  weatherBed(k, amt) {
+    if (!this.a || this.a.state !== 'running') return;
+    const a = this.a,
+      t = a.currentTime;
+    if (!this.wb) {
+      const loop = (filters, lfo) => {
+        const s = a.createBufferSource(),
+          g = a.createGain();
+        s.buffer = this.bedNoise();
+        s.loop = true;
+        let node = s;
+        for (const [type, f, q] of filters) {
+          const b = a.createBiquadFilter();
+          b.type = type;
+          b.frequency.value = f;
+          b.Q.value = q;
+          node.connect(b);
+          node = b;
+          if (lfo && type === 'lowpass') {
+            const o = a.createOscillator(),
+              og = a.createGain();
+            o.frequency.value = lfo;
+            og.gain.value = f * 0.55;
+            o.connect(og);
+            og.connect(b.frequency);
+            o.start();
+          }
+        }
+        g.gain.value = 0;
+        node.connect(g);
+        g.connect(this.fx);
+        s.start(0, Math.random() * 5);
+        return g;
+      };
+      this.wb = {
+        rain: loop([
+          ['highpass', 500, 0.7],
+          ['bandpass', 2600, 0.35],
+        ]),
+        wind: loop([['lowpass', 420, 2.5]], 0.07),
+      };
+    }
+    const r = k === 'rain' ? 0.08 * amt : 0,
+      w = (k === 'snow' ? 0.11 : k === 'fog' ? 0.07 : k === 'rain' ? 0.04 : 0) * amt;
+    this.wb.rain.gain.setTargetAtTime(r, t, 0.5);
+    this.wb.wind.gain.setTargetAtTime(w, t, 0.6);
   },
 };

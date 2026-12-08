@@ -135,7 +135,8 @@ function update(dt) {
   }
   S.heavyT -= dt;
   for (const f of S.fires) {
-    f.life -= dt;
+    f.life -= dt * (wxIs('rain') ? 2.5 : 1); // rain puts fires out
+
     hurtCastle(f.dps * dt, 1);
     if (rand() < dt * 4)
       part(
@@ -183,6 +184,7 @@ function update(dt) {
       case 'walk': {
         let sp = e.t.spd;
         if (aura(e)) sp *= 1.3;
+        if (wxIs('snow')) sp *= 0.85; // wading through snow (bats fly, so they never walk)
         if (S.moat && e.x < wl + 72) sp *= 0.45;
         if (S.spikes && e.x > wl + 80 && e.x < wl + 150) {
           sp *= 0.6;
