@@ -5,6 +5,13 @@
 
 const NEWS = [
   {
+    v: '1.5.2',
+    items: [
+      "Hero cards in the top right during a night: each hero shows a portrait, their level, a bar (the knight's health, the ranger's draw, the cleric's next prayer) and a star when a perk is waiting at camp.",
+      'Downloads now live on the GitHub Releases page, with a fresh zip for every version.',
+    ],
+  },
+  {
     v: '1.5.1',
     items: [
       'A third game speed: the Speed button (or F) now steps through ×1, ×2 and ×3.',

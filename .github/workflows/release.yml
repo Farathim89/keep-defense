@@ -1,0 +1,40 @@
+# Publishes a GitHub Release whenever VERSION in js/core.js changes on main.
+# The release gets the download zip (the game and its launcher) and notes from NEWS in js/news.js.
+# A version that already has a release is left alone, so re-runs are safe.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: ['js/core.js']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version
+        id: v
+        run: echo "version=$(grep -oP "VERSION = '\K[^']+" js/core.js)" >> "$GITHUB_OUTPUT"
+
+      - name: Release it, unless it is already released
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          if [ -z "$V" ]; then echo "No VERSION found in js/core.js"; exit 1; fi
+          if gh release view "v$V" > /dev/null 2>&1; then
+            echo "v$V is already released"
+            exit 0
+          fi
+          git archive --format=zip --prefix="Keep Defense/" -o "Keep-Defense-v$V.zip" HEAD \
+            index.html css js tools "Play Keep Defense.cmd" README.md
+          node .github/scripts/release-notes.js "$V" > notes.md
+          cat notes.md
+          gh release create "v$V" "Keep-Defense-v$V.zip" \
+            --target "$GITHUB_SHA" --title "Keep Defense $V" --notes-file notes.md --latest

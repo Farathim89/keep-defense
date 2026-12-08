@@ -580,6 +580,92 @@ function render() {
   }
   if (S.mode !== 'menu') hud(g);
 }
+// One small card per hired hero, top right under the Speed and Menu buttons: a portrait, name, level
+// (with a star when a perk waits at camp) and a bar: the knight's health, the ranger's draw, the
+// cleric's next prayer.
+function heroCards(g) {
+  const list = [];
+  if (S.knight && S.kn) {
+    const k = S.kn,
+      max = kStats().max;
+    list.push({
+      name: S.kName,
+      lvl: S.kLvl,
+      due: kPerkDue(),
+      bar: k.down > 0 ? 1 - k.down / KNIGHT.downTime : k.hp / max,
+      barCol: k.down > 0 ? '#5a5f6b' : k.hp / max < 0.3 ? '#9a4a3a' : '#a89a6a',
+      note: k.down > 0 ? 'down ' + Math.ceil(k.down) + 's' : '',
+      look: ['#cfc8b6', { wpn: 'sword', shield: 1, hat: 'greathelm', cape: look('ban')[2] }],
+    });
+  }
+  if (S.ranger && S.rg)
+    list.push({
+      name: S.rName,
+      lvl: S.rLvl,
+      due: rPerkDue(),
+      bar: S.rg.k,
+      barCol: '#8fa07a',
+      look: ['#b4b09a', { wpn: 'bow', hat: 'hood', cape: '#2f4030' }],
+    });
+  if (S.cleric && S.cl)
+    list.push({
+      name: S.cName,
+      lvl: S.cLvl,
+      due: cPerkDue(),
+      bar: S.cl.k,
+      barCol: '#d6c79a',
+      look: ['#c8c0aa', { robe: '#5a523f', hat: 'hood' }],
+    });
+  const w = 136,
+    h = 46,
+    y = 60;
+  list.forEach((c, i) => {
+    const x = W - 16 - (list.length - i) * (w + 8) + 8,
+      cx = x + 23,
+      cy = y + 23;
+    g.fillStyle = 'rgba(8,10,16,.66)';
+    g.beginPath();
+    g.roundRect(x, y, w, h, 6);
+    g.fill();
+    g.strokeStyle = c.due ? '#8a7640' : '#232a38';
+    g.lineWidth = 1;
+    g.stroke();
+    // portrait: head and shoulders in a round frame
+    g.save();
+    g.beginPath();
+    g.arc(cx, cy, 17, 0, 7);
+    g.fillStyle = '#121722';
+    g.fill();
+    g.clip();
+    fig(g, cx + 2, cy + 50, 1.45, 0, 1, c.look[0], 'stand', { t: T, ...c.look[1] });
+    g.restore();
+    g.strokeStyle = '#3a3426';
+    g.beginPath();
+    g.arc(cx, cy, 17, 0, 7);
+    g.stroke();
+    // name, shrunk to fit
+    g.textAlign = 'left';
+    let fs = 12;
+    g.font = `700 ${fs}px Cinzel, Georgia, serif`;
+    while (fs > 9 && g.measureText(c.name).width > w - 52) g.font = `700 ${--fs}px Cinzel, Georgia, serif`;
+    g.fillStyle = '#c9bfa6';
+    g.fillText(c.name, x + 46, y + 17);
+    g.font = "500 12px 'Alegreya Sans', Georgia, serif";
+    g.fillStyle = '#8f96a3';
+    g.fillText('Lv ' + c.lvl + (c.note ? ' · ' + c.note : ''), x + 46, y + 31);
+    if (c.due) {
+      g.font = '700 13px Georgia, serif';
+      g.fillStyle = '#c2ad7a';
+      g.textAlign = 'right';
+      g.fillText('★', x + w - 8, y + 31);
+      g.textAlign = 'left';
+    }
+    g.fillStyle = 'rgba(0,0,0,.55)';
+    g.fillRect(x + 46, y + 36, w - 56, 4);
+    g.fillStyle = c.barCol;
+    g.fillRect(x + 46, y + 36, (w - 56) * clamp(c.bar, 0, 1), 4);
+  });
+}
 function hud(g) {
   g.textAlign = 'left';
   g.fillStyle = 'rgba(8,10,16,.62)';
@@ -760,6 +846,7 @@ function hud(g) {
       );
     }
   }
+  if (S.mode === 'play') heroCards(g);
   if (TOASTS.length) {
     const t = TOASTS[0],
       a = clamp(Math.min(t.life, 3.6 - t.life) * 3, 0, 1);
