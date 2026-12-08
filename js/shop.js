@@ -37,6 +37,41 @@ function items(tab = S.shopTab) {
       },
     ];
   }
+  if (tab === 'knight') {
+    const st = kStats(),
+      up = (id, name, lv, costs, desc) => ({
+        id,
+        h: `${name} · level ${lv} / 3`,
+        p: S.knight ? desc : 'Hire a knight first. ' + desc,
+        c: S.knight && lv < 3 ? costs[lv] : null,
+      });
+    return [
+      S.knight
+        ? {
+            id: 'kinfo',
+            h: `${S.kName} · level ${S.kLvl}`,
+            p: `${st.max} HP, ${Math.round(st.dmg)} damage a swing${st.cleave ? ', cleaving' : ''}. ${S.kLvl < KNIGHT.maxLvl ? `${S.kXp} / ${kNeed(S.kLvl)} experience to the next level.` : 'At the height of their power.'} Fully rested at the start of every night.`,
+            c: null,
+          }
+        : {
+            id: 'knight',
+            h: 'Hire a knight',
+            p:
+              S.lvl < KNIGHT.req
+                ? `Needs a ${LV[KNIGHT.req].name}. A sworn knight who guards your gate and fights the raiders who reach it.`
+                : 'A sworn knight guards your gate, holding off two raiders at a time so they cannot strike the wall, and cutting down any who come close.',
+            c: S.lvl < KNIGHT.req ? null : KNIGHT.hire,
+          },
+      up('kArms', "Knight's arms", S.kArms, KNIGHT.arms, 'A keener blade: 30% more damage per level.'),
+      up('kArmor', "Knight's armour", S.kArmor, KNIGHT.armor, 'Heavier plate: 30% more health per level.'),
+      {
+        id: 'kabout',
+        h: 'How a knight fights',
+        p: 'Grows stronger from every kill: holds 3 raiders at once from level 4 and 4 from level 8, and cleaves through crowds from level 5. Catches breath between fights. Gets back up 18 s after falling, sooner if you cast Mend Walls.',
+        c: null,
+      },
+    ];
+  }
   if (tab === 'def')
     return [
       {
@@ -128,7 +163,7 @@ function renderShop() {
   const el = $('pShop'),
     tab = (id, l) => `<button class="tab${S.shopTab === id ? ' on' : ''}" data-tab="${id}">${l}</button>`;
   el.innerHTML = `<h2>Night ${S.night} survived</h2><p class="sub">The raiders fall back to the hills. You earn ${S.lastBonus} gold for holding${S.lastTax ? ` (${S.lastTax} of it town tax)` : ''}. ${S.kills} slain so far · ${DIFF[S.diff].name} · progress saved.</p>
- <div class="tabs">${tab('keep', 'Keep & Garrison')}${tab('def', 'Defences')}${tab('spell', 'Spells')}</div>
+ <div class="tabs">${tab('keep', 'Keep & Garrison')}${tab('def', 'Defences')}${tab('spell', 'Spells')}${tab('knight', 'Knight')}</div>
  <div class="grid">${items()
    .map(
      it =>
@@ -153,7 +188,9 @@ function renderShop() {
   $('bShopTree').onclick = () => openTree('pShop');
 }
 function buy(id) {
-  const it = [...items('keep'), ...items('def'), ...items('spell')].find(i => i.id === id);
+  const it = [...items('keep'), ...items('def'), ...items('spell'), ...items('knight')].find(
+    i => i.id === id,
+  );
   if (!it || it.c == null || S.gold < it.c) return;
   S.gold -= it.c;
   AU.play('buy');
@@ -200,6 +237,18 @@ function buy(id) {
     AU.play('splash');
   }
   if (SP[id]) S[id]++;
+  if (id === 'knight') {
+    S.knight = 1;
+    S.kName = KNIGHT.names[Math.floor(rand(KNIGHT.names.length))];
+    knightReset();
+    AU.play('horn');
+    S.banner = { t: S.kName, sub: 'swears to guard your gate', life: 2.6 };
+  }
+  if (id === 'kArms') S.kArms++;
+  if (id === 'kArmor') {
+    S.kArmor++;
+    knightReset();
+  }
   checkAch();
   saveRun();
   renderShop();

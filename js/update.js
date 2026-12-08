@@ -134,6 +134,7 @@ function update(dt) {
     }
   }
   S.heavyT -= dt;
+  knightUpdate(dt);
   for (const f of S.fires) {
     f.life -= dt * (wxIs('rain') ? 2.5 : 1); // rain puts fires out
 
@@ -192,6 +193,13 @@ function update(dt) {
         }
         e.x -= sp * dt;
         e.ph += sp * dt * 0.14;
+        if (knightBlocks(e)) {
+          // stopped by the knight: fight the knight instead of the wall
+          e.state = 'attack';
+          e.vsK = 1;
+          e.atk = e.t.rate * rand(0.3, 1);
+          break;
+        }
         if (e.x <= wl + e.off) {
           if (e.type === 'climber') {
             e.state = 'climb';
@@ -253,7 +261,15 @@ function update(dt) {
         break;
       }
       case 'attack': {
-        if (e.x > wl + e.off + 3) {
+        if (e.vsK) {
+          // keep fighting the knight while the knight stands and is close; otherwise march on
+          const k = S.kn;
+          if (!k || k.down || Math.abs(e.x - k.x) > 26 + 8 * e.s) {
+            e.vsK = 0;
+            e.state = 'walk';
+            break;
+          }
+        } else if (e.x > wl + e.off + 3) {
           e.state = 'walk';
           break;
         }
@@ -267,6 +283,7 @@ function update(dt) {
           e.atk = e.t.rate;
           if (e.type === 'archer' || e.type === 'firearch') enemyShoot(e);
           else if (e.type === 'necro') necroAct(e);
+          else if (e.vsK) knightHurt(e.dmg * (aura(e) ? 1.25 : 1));
           else {
             hurtCastle(e.dmg * (aura(e) ? 1.25 : 1));
             dust(wl + 4, GY - rand(10, 40), 2);

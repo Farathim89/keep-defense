@@ -165,6 +165,7 @@ function kegBoom(e) {
     }
   }
   if (x < wl + 70) hurtCastle(e.dmg * (x < wl + 30 ? 1 : 0.5));
+  if (S.kn && Math.abs(S.kn.x - x) < 60) knightHurt(e.dmg * 0.6);
   if (root && n >= 3) unlock('keg');
   if (!e.dead) {
     if (root || e.state === 'air' || e.state === 'held') damage(e, e.hp + 1, root);
@@ -336,6 +337,7 @@ function startNight() {
                       ? 'They come from the hills'
                       : 'They come again';
   S.weather = weatherFor(S.night);
+  knightReset();
   S.banner = { t: 'Night ' + S.night, sub: nw, w: WEATHER[S.weather].sub, life: 3.2 };
   if (S.endless && S.night >= 40) unlock('endless40');
   AU.play('horn');
@@ -356,6 +358,11 @@ function endNight() {
   if (S.night >= 15) unlock('n15');
   if (S.diff === 'hard' && S.night >= 10) unlock('hard10');
   if (S.night >= 3 && S.nightDmg <= 0) unlock('clean');
+  const w = S.weather || 'clear';
+  if (w !== 'clear') ST[w + 'N']++;
+  S.wxSeen = [...new Set([...(S.wxSeen || []), w])];
+  if (w === 'fog' && S.nightDmg <= 0) unlock('ghost');
+  if (S.wxSeen.length >= 4) unlock('seasons');
   checkAch();
   saveStats();
   S.rocks = [];
@@ -486,6 +493,7 @@ function castSpell(id, x) {
     S.hp = Math.min(S.maxHp, S.hp + h);
     text(LV[S.lvl].wall - 40, GY - 170, '+' + h + ' HP', '#c2ad7a');
     for (const f of [...S.fires]) douse(f);
+    knightHeal(0.4); // also tends the knight, and gets a fallen knight back up
     AU.play('mend');
     for (const [x, y] of ARCH[S.lvl])
       for (let i = 0; i < 8; i++)

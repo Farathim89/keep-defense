@@ -13,6 +13,7 @@ const PANELS = [
   'pTree',
   'pWin',
   'pLook',
+  'pNews',
 ];
 let backTo = 'pMenu';
 function show(id) {

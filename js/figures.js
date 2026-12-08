@@ -235,6 +235,21 @@ function fig(g, x, y, s, ang, face, col, kind, o = {}) {
     g.lineTo(hx + 7, -30);
     g.stroke();
   }
+  if (o.hat === 'greathelm') {
+    // the knight's closed helm with a visor slit and a plume
+    g.fillStyle = '#6d7380';
+    g.beginPath();
+    g.roundRect(hx - 6.2, -27.5, 12.4, 13, 2.5);
+    g.fill();
+    g.fillStyle = '#16191f';
+    g.fillRect(hx - 0.5, -22.6, 6.5, 1.7);
+    g.strokeStyle = o.cape || '#6b2a2e';
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.moveTo(hx, -27.5);
+    g.quadraticCurveTo(hx - 5, -34, hx - 12, -30.5);
+    g.stroke();
+  }
   if (o.hat === 'hood') {
     g.fillStyle = col;
     g.beginPath();

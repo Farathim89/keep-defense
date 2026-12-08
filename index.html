@@ -22,8 +22,8 @@
   Keep Defense. Open this file (or "Play Keep Defense.cmd") to play.
   css/style.css   menus and panels
   js/             the game, one topic per file, loaded in this order:
-                  core, textures, data, settings, music, audio, stats, state, art, scenery, weather, figures, effects,
-                  logic, update, render, input, shop, tree, save, records, looks, menus, main
+                  core, textures, data, settings, music, audio, stats, state, art, scenery, weather, figures, knight, effects,
+                  logic, update, render, input, shop, tree, save, records, looks, menus, news, main
 -->
   </head>
   <body>
@@ -52,7 +52,7 @@
             <button class="ghost hidden" id="bExit">Quit Game</button>
           </div>
           <p class="foot" id="best">Hold the line. Raise a hut into a castle town.</p>
-          <span class="ver" id="ver"></span>
+          <button class="ver" id="ver" title="What's new"></button>
         </div>
 
         <div id="pDiff" class="panel menu hidden">
@@ -125,7 +125,7 @@
           <button class="ghost" data-back>Back</button>
         </div>
 
-        <div id="pAch" class="panel hidden" style="top: 20px; left: 190px; width: 1040px">
+        <div id="pAch" class="panel hidden" style="top: 16px; left: 30px; width: 1220px">
           <div class="row" style="margin: 0">
             <h2 style="margin: 0">Records</h2>
             <div class="tabs sm" style="margin: 0">
@@ -148,6 +148,13 @@
           </div>
           <p class="sub" id="treeSub" style="margin: 4px 0 0"></p>
           <div class="tree" id="tree"></div>
+        </div>
+
+        <div id="pNews" class="panel menu news hidden">
+          <h2>What's new</h2>
+          <div class="orn">since you last played</div>
+          <div id="newsBody"></div>
+          <button class="big" data-back style="width: 100%">To the keep</button>
         </div>
 
         <div id="pLook" class="panel hidden">
@@ -246,6 +253,7 @@
     <script src="js/scenery.js"></script>
     <script src="js/weather.js"></script>
     <script src="js/figures.js"></script>
+    <script src="js/knight.js"></script>
     <script src="js/effects.js"></script>
     <script src="js/logic.js"></script>
     <script src="js/update.js"></script>
@@ -257,6 +265,7 @@
     <script src="js/records.js"></script>
     <script src="js/looks.js"></script>
     <script src="js/menus.js"></script>
+    <script src="js/news.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>

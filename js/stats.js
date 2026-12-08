@@ -3,7 +3,21 @@
 
 // Lifetime stats on this computer, saved under keepdef.stats
 const ST = Object.assign(
-  { kills: 0, flung: 0, nights: 0, best: 0, games: 0, bosses: 0, gold: 0, spells: 0, doused: 0 },
+  {
+    kills: 0,
+    flung: 0,
+    nights: 0,
+    best: 0,
+    games: 0,
+    bosses: 0,
+    gold: 0,
+    spells: 0,
+    doused: 0,
+    rainN: 0, // nights survived in rain, fog and snow
+    fogN: 0,
+    snowN: 0,
+    kKills: 0, // raiders slain by knights
+  },
   store.get('stats', {}),
 );
 // Ids of unlocked achievements

@@ -46,6 +46,7 @@ function continueRun() {
   S.mode = 'shop';
   castleC = drawCastle();
   buildDef();
+  knightReset();
   renderShop();
   show('pShop');
 }

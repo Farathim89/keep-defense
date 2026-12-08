@@ -391,6 +391,7 @@ function render() {
     g.fill();
   }
   for (const e of S.enemies) if (e.state === 'corpse') drawEnemy(g, e);
+  drawKnight(g);
   for (const e of S.enemies) if (e.state !== 'corpse' && e !== S.held) drawEnemy(g, e);
   if (S.moat) {
     const x = wl + 7;

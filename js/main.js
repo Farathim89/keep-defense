@@ -19,7 +19,9 @@ addEventListener('resize', fit);
 syncSliders();
 updBest();
 $('ver').textContent = 'v' + VERSION;
+$('ver').onclick = () => showNews(null);
 show('pMenu');
+checkNews(); // after an update: the "what's new" note, over the menu
 if (document.fonts) document.fonts.ready.then(() => {});
 let last = performance.now();
 function frame(now) {

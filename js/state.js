@@ -75,6 +75,15 @@ function newState() {
     def: [],
     fires: [],
     weather: 'clear', // this night's weather (weather.js)
+    wxSeen: [], // weathers survived this run (for the Four Skies achievement)
+    // the knight (knight.js): hired?, name, level, experience, arms and armour upgrades, kn = the figure on the field
+    knight: 0,
+    kName: '',
+    kLvl: 1,
+    kXp: 0,
+    kArms: 0,
+    kArmor: 0,
+    kn: null,
     q: [],
     spawnT: 0,
     clearT: -1,

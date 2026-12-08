@@ -11,7 +11,7 @@
 
 // The game's version. Raise it for every release: the desktop launcher compares it with the one on
 // GitHub (tools/launch.ps1 reads this line) to know when to download an update.
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 const W = 1280,
   H = 720,

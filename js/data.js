@@ -246,6 +246,14 @@ const ACH = [
   ['warlord', 'Kingslayer', 'Slay the Warlord'],
   ['keg', 'Return to Sender', 'Kill 3 raiders with one thrown keg'],
   ['douse', 'Firewatch', 'Put out 30 fires', () => ST.doused >= 30],
+  // weather (weather.js) and the knight (knight.js)
+  ['storm', 'Storm Rider', 'Survive 5 rain nights', () => ST.rainN >= 5],
+  ['ghost', 'Ghost in the Fog', 'Take no damage on a fog night'],
+  ['winter', 'Winter Siege', 'Survive 5 snow nights', () => ST.snowN >= 5],
+  ['seasons', 'Four Skies', 'Survive a clear, rain, fog and snow night in one run'],
+  ['knight', 'Sworn Sword', 'Hire a knight', () => S.knight >= 1],
+  ['knight10', 'Champion of the Gate', 'Raise your knight to level 10', () => S.kLvl >= 10],
+  ['kkills', 'The Gate Holds', 'Your knights slay 200 raiders', () => ST.kKills >= 200],
 ];
 // Unlockable looks: [id, name, swatch colour, achievement that unlocks it (none = free)]
 const LOOKS = {
@@ -262,12 +270,14 @@ const LOOKS = {
     ['harvest', 'Harvest Moon', '#b3a27e', 'ram'],
     ['blood', 'Blood Moon', '#94645f', 'n30'],
     ['aurora', 'Pale Aurora', '#7fa89a', 'endless40'],
+    ['winter', 'Winter Moon', '#c4cdda', 'winter'],
   ],
   stone: [
     ['grey', 'Grey Stone', '#383e4a'],
     ['basalt', 'Basalt', '#1f2229', 'giant'],
     ['moss', 'Mossgrown', '#3a4536', 'clean'],
     ['sand', 'Sandstone', '#5a5040', 'warlord'],
+    ['rime', 'Rimefrost', '#4f5a6b', 'seasons'],
   ],
 };
 // Groups on the Looks screen
@@ -282,6 +292,7 @@ const TINT = {
   basalt: 'rgba(4,6,10,.36)',
   moss: 'rgba(48,72,42,.22)',
   sand: 'rgba(130,108,72,.2)',
+  rime: 'rgba(150,172,205,.16)',
 };
 // Sky looks: gradient colours, moon colour, moon glow, moon radius, aurora on/off
 const SKIES = {
@@ -289,6 +300,7 @@ const SKIES = {
   harvest: { c: ['#0f0f1a', '#1e1e2c', '#33303a'], m: '#b3a27e', gl: '170,150,110', r: 40 },
   blood: { c: ['#130b14', '#24161f', '#38252c'], m: '#94645f', gl: '150,85,80', r: 34 },
   aurora: { c: ['#08111a', '#12212c', '#22363f'], m: '#aab1be', gl: '140,170,175', r: 30, aur: 1 },
+  winter: { c: ['#0c1424', '#1a2640', '#303d57'], m: '#c4cdda', gl: '165,180,210', r: 29 },
 };
 // y of the wall top per stage (climbers breach here)
 const WTOP = [546, 520, 518, 500, 430, 410];
@@ -326,4 +338,11 @@ const KEEP = [
   'mend',
   'endless',
   'bossKills',
+  'wxSeen',
+  'knight',
+  'kName',
+  'kLvl',
+  'kXp',
+  'kArms',
+  'kArmor',
 ];
