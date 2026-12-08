@@ -5,6 +5,16 @@
 
 const NEWS = [
   {
+    v: '1.3.0',
+    items: [
+      'A hero ranger. Hire one at camp from the Stone Keep on: the ranger shoots sappers, climbers and enemy archers first, and their arrows find the gaps in shields.',
+      'Knight perks. At levels 3, 6 and 9 your knight earns a perk; pick one of two at camp in the Knight tab.',
+      'Blood moon nights. Now and then the moon turns red: the horde swells by more than half, and every raider is worth double gold.',
+      'A brighter picture, and rain that sounds like rain (and is quieter).',
+      'Five new achievements and two new looks: Ranger Green banners and the Ember Dusk sky.',
+    ],
+  },
+  {
     v: '1.2.0',
     items: [
       'A hero knight. Hire one at camp in the new Knight tab: the knight guards your gate, fights the raiders who reach it, grows stronger with every kill and gets back up after falling.',

@@ -237,6 +237,7 @@ function drawEnemy(g, e) {
 function render() {
   const g = ctx;
   g.setTransform(K, 0, 0, K, 0, 0);
+  if (bgC.blood !== !!S.blood) bgC = drawBG(); // the blood moon rose or set
   g.drawImage(bgC, 0, 0, W, H);
   for (const s of STARS) {
     const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(T * s.s + s.p));
@@ -392,6 +393,7 @@ function render() {
   }
   for (const e of S.enemies) if (e.state === 'corpse') drawEnemy(g, e);
   drawKnight(g);
+  drawRanger(g);
   for (const e of S.enemies) if (e.state !== 'corpse' && e !== S.held) drawEnemy(g, e);
   if (S.moat) {
     const x = wl + 7;
@@ -529,6 +531,11 @@ function render() {
     g.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
   }
   drawWeatherFront(g);
+  if (S.blood) {
+    // a faint red wash over the whole field under a blood moon
+    g.fillStyle = `rgba(120,24,22,${(0.07 + 0.02 * Math.sin(T * 0.8)).toFixed(3)})`;
+    g.fillRect(0, 0, W, H);
+  }
   g.drawImage(vigC, 0, 0, W, H);
   if (S.hurt > 0) {
     g.fillStyle = `rgba(60,10,14,${(S.hurt * 0.45).toFixed(3)})`;
@@ -600,7 +607,7 @@ function hud(g) {
     g.textAlign = 'center';
     g.font = '700 24px Cinzel, Georgia, serif';
     g.fillStyle = '#bdb5a3';
-    const wn = (WEATHER[S.weather] || WEATHER.clear).name;
+    const wn = S.blood ? 'Blood Moon' : (WEATHER[S.weather] || WEATHER.clear).name;
     g.fillText((S.endless ? 'Endless · ' : '') + 'Night ' + S.night + (wn ? ' · ' + wn : ''), W / 2, 42);
     if (S.mode === 'play') {
       const left = S.q.length + S.enemies.filter(e => !e.dead).length;
@@ -624,7 +631,7 @@ function hud(g) {
     g.fillText(b.sub, W / 2, 262);
     if (b.w) {
       g.font = "italic 500 17px 'Alegreya Sans', Georgia, serif";
-      g.fillStyle = '#7f93ad';
+      g.fillStyle = b.wc || '#7f93ad';
       g.fillText(b.w, W / 2, 288);
     }
     g.globalAlpha = 1;

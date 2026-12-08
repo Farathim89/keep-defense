@@ -490,7 +490,9 @@ function drawField(g) {
 function drawBG() {
   const [c, g] = mk();
   seed = 7;
-  const sk = SKIES[look('sky')[0]];
+  const blood = !!(S && S.blood), // a blood moon night paints the sky red until dawn
+    sk = SKIES[blood ? 'bloodmoon' : look('sky')[0]];
+  c.blood = blood;
   drawSky(g, sk);
   drawMoon(g, sk);
   drawRanges(g);

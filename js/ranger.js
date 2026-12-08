@@ -1,0 +1,125 @@
+// Keep Defense: ranger.js
+// The hero ranger: hired at camp from the Stone Keep on, stands on the wall and shoots the raiders who
+// matter most first: sappers with kegs, then climbers on their ladders, then enemy archers, then the rest.
+// Safe up on the wall, so the ranger never falls. Levels up from kills; arrows pierce from level 5 and
+// every third shot is a volley of three from level 8.
+// Saved per run in S: ranger (0/1), rName, rLvl, rXp, rBow, rQuiver. S.rg is the figure on the wall.
+
+const RANGER = {
+  hire: 260, // gold; needs a Stone Keep
+  req: 2,
+  bow: [200, 320, 440], // Ranger's bow: +30% damage per level
+  quiver: [180, 300, 420], // Ranger's quiver: 12% quicker draw per level
+  maxLvl: 10,
+  names: ['Wren', 'Rowan', 'Sorrel', 'Linden', 'Fenna', 'Hale', 'Ash'],
+};
+// Where the ranger stands on each keep stage [x, y] (feet); stages before the Stone Keep have no spot
+const RPOST = [null, null, [246, 518], [288, 500], [335, 430], [420, 410]];
+// Damage per arrow, seconds between shots, how many raiders an arrow passes through, volley every 3rd shot
+function rStats() {
+  const L = S.rLvl;
+  return {
+    dmg: 20 * (1 + 0.12 * (L - 1)) * (1 + 0.3 * S.rBow),
+    rate: 1.7 * (1 - 0.03 * (L - 1)) * (1 - 0.12 * S.rQuiver),
+    pierce: L >= 5 ? 2 : 1,
+    volley: L >= 8,
+  };
+}
+
+function rangerReset() {
+  const p = RPOST[S.lvl];
+  S.rg = S.ranger && p ? { x: p[0], y: p[1], cd: 1, k: 0, shots: 0 } : null;
+}
+
+// How much the ranger wants to shoot a raider: lower is sooner
+function rPrio(e, wl) {
+  if (e.type === 'bat') return e.state === 'bite' ? 0 : 6;
+  if (e.keg && e.fuse == null) return 1; // a sapper still carrying the keg
+  if (e.state === 'climb') return 2;
+  if (e.type === 'archer' || e.type === 'firearch') return 3;
+  if (e.t.boss) return 4;
+  return 5 + (e.x - wl) / 1000; // otherwise, the closest to the wall
+}
+
+function rangerKill(e) {
+  ST.rKills++;
+  S.rXp += e.t.boss ? 12 : e.type === 'giant' ? 5 : e.t.mass >= 2 ? 2 : 1;
+  while (S.rLvl < RANGER.maxLvl && S.rXp >= kNeed(S.rLvl)) {
+    S.rXp -= kNeed(S.rLvl);
+    S.rLvl++;
+    if (S.rg) text(S.rg.x, S.rg.y - 70, 'Level ' + S.rLvl + '!', '#9fb08a');
+    AU.play('ach');
+  }
+  if (S.rLvl >= RANGER.maxLvl) S.rXp = 0;
+  checkAch();
+}
+
+function rangerShoot(r, e, dmg, pierce) {
+  const ox = r.x + 6,
+    oy = r.y - 30,
+    T = clamp(Math.abs(e.x - ox) / 900, 0.25, 1),
+    vx0 = e.state === 'walk' ? -e.t.spd : e.state === 'air' ? e.vx * 0.5 : 0,
+    tx = e.x + vx0 * T,
+    ty = e.state === 'climb' ? e.y - 20 : e.y - 24 * e.s;
+  S.arrows.push({
+    x: ox,
+    y: oy,
+    vx: (tx - ox) / T,
+    vy: (ty - oy - 0.5 * AG * T * T) / T,
+    dmg,
+    f: 1,
+    life: 3,
+    rg: 1, // a ranger arrow: pierces, gives the ranger the kill, and finds the gap in a shield
+    pierce,
+    hit: new Set(),
+  });
+}
+
+function rangerUpdate(dt) {
+  const r = S.rg;
+  if (!r) return;
+  if (S.mode !== 'play') {
+    r.k = 0;
+    return;
+  }
+  r.cd -= dt;
+  const st = rStats();
+  r.k = clamp(1 - r.cd / st.rate, 0, 1);
+  if (r.cd > 0) return;
+  const wl = LV[S.lvl].wall,
+    tg = S.enemies
+      .filter(
+        e =>
+          !e.dead &&
+          e.state !== 'held' &&
+          (e.type === 'bat' ? e.x < r.x + 700 : e.x >= wl && e.x < W - 5) &&
+          e.state !== 'corpse',
+      )
+      .sort((a, b) => rPrio(a, wl) - rPrio(b, wl));
+  if (!tg.length) {
+    r.cd = 0.2;
+    return;
+  }
+  r.shots++;
+  const n = st.volley && r.shots % 3 === 0 ? 3 : 1;
+  for (let i = 0; i < n; i++) rangerShoot(r, tg[Math.min(i, tg.length - 1)], st.dmg, st.pierce);
+  r.cd = st.rate * rand(0.92, 1.08);
+  r.k = 0;
+  AU.play('tw');
+}
+
+function drawRanger(g) {
+  const r = S.rg;
+  if (!r) return;
+  fig(g, r.x, r.y, 0.9, 0, 1, '#b4b09a', 'shoot', {
+    k: r.k,
+    wpn: 'bow',
+    hat: 'hood',
+    cape: '#2f4030',
+    t: T,
+  });
+  g.font = '700 10px Cinzel, Georgia, serif';
+  g.textAlign = 'center';
+  g.fillStyle = '#9fb08a';
+  g.fillText('Lv ' + S.rLvl, r.x, r.y - 46);
+}

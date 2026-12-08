@@ -22,7 +22,7 @@
   Keep Defense. Open this file (or "Play Keep Defense.cmd") to play.
   css/style.css   menus and panels
   js/             the game, one topic per file, loaded in this order:
-                  core, textures, data, settings, music, audio, stats, state, art, scenery, weather, figures, knight, effects,
+                  core, textures, data, settings, music, audio, stats, state, art, scenery, weather, figures, knight, ranger, effects,
                   logic, update, render, input, shop, tree, save, records, looks, menus, news, main
 -->
   </head>
@@ -131,11 +131,11 @@
             <div class="tabs sm" style="margin: 0">
               <button class="tab on" data-rt="ach">Achievements</button>
               <button class="tab" data-rt="sb">Scoreboard</button>
+              <button class="ghost" data-back style="margin-left: 10px">Back</button>
             </div>
           </div>
           <p class="sub" id="achSub" style="margin: 6px 0 12px"></p>
           <div id="recBody"></div>
-          <button class="ghost" data-back style="margin-top: 14px">Back</button>
         </div>
 
         <div id="pTree" class="panel hidden">
@@ -254,6 +254,7 @@
     <script src="js/weather.js"></script>
     <script src="js/figures.js"></script>
     <script src="js/knight.js"></script>
+    <script src="js/ranger.js"></script>
     <script src="js/effects.js"></script>
     <script src="js/logic.js"></script>
     <script src="js/update.js"></script>

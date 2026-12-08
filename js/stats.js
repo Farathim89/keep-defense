@@ -17,6 +17,8 @@ const ST = Object.assign(
     fogN: 0,
     snowN: 0,
     kKills: 0, // raiders slain by knights
+    rKills: 0, // raiders slain by rangers
+    bloodN: 0, // blood moon nights survived
   },
   store.get('stats', {}),
 );

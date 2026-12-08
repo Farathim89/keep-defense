@@ -17,9 +17,10 @@ const SL = [
   ['vMusic', 'oMusic', 'music'],
   ['vBright', 'oBright', 'bright'],
 ];
-// Brightness brightens the whole game picture (not the menus) with a CSS filter.
+// Brightness brightens the whole game picture (not the menus) with a CSS filter. Even at 100% the picture
+// gets a lift (brighter, with the deepest shadows raised a little) so the night never looks muddy.
 function applyBright() {
-  cv.style.filter = SET.bright === 1 ? '' : `brightness(${SET.bright})`;
+  cv.style.filter = `brightness(${(1.28 * SET.bright).toFixed(3)}) contrast(0.9)`;
 }
 function syncSliders() {
   for (const [i, o, k] of SL) {

@@ -166,6 +166,7 @@ const AU = {
         if (!j) notes.add('lute' + (n - 12));
       });
     for (const k of notes) jobs.push(() => this.string(+k.slice(4), k.slice(0, 4)));
+    jobs.push(() => this.rainBuf());
     const step = () => {
       const t0 = performance.now(); // about 6 ms of work per idle moment, at least one job
       do jobs.shift()();
@@ -858,16 +859,64 @@ const AU = {
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     return (this.cache.bed = b);
   },
-  // Steady weather sound: hiss of rain, or wind that rises and falls. k: weather kind, amt: 0-1
+  // Rain: a soft low wash plus thousands of single drops (short pitched ticks on stone, wood and puddles,
+  // a few heavier plops). Made once, 4 s long, with its ends crossfaded so the loop has no seam.
+  rainBuf() {
+    if (this.cache.rain) return this.cache.rain;
+    const a = this.a,
+      sr = a.sampleRate,
+      n = sr * 4,
+      fade = Math.floor(sr * 0.25),
+      b = a.createBuffer(2, n, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch),
+        x = new Float32Array(n + fade);
+      // the wash: noise through two gentle lowpass steps, so it murmurs instead of hissing
+      let l1 = 0,
+        l2 = 0;
+      for (let i = 0; i < n + fade; i++) {
+        l1 += (Math.random() * 2 - 1 - l1) * 0.09;
+        l2 += (l1 - l2) * 0.09;
+        x[i] = l2 * 0.18;
+      }
+      // the drops
+      const drops = (n / sr) * 1400;
+      for (let k = 0; k < drops; k++) {
+        const at = Math.floor(Math.random() * n),
+          heavy = Math.random() < 0.06,
+          f = heavy ? 380 + Math.random() * 520 : 1300 + Math.random() * 3600,
+          len = Math.floor(sr * (heavy ? 0.03 + Math.random() * 0.03 : 0.004 + Math.random() * 0.012)),
+          amp = (heavy ? 0.16 : 0.07) * Math.pow(Math.random(), 1.8),
+          w = (2 * Math.PI * f) / sr,
+          r = Math.exp(-6 / len),
+          c = 2 * r * Math.cos(w),
+          r2 = r * r,
+          end = Math.min(len, n + fade - at);
+        // a decaying sine, amp * r^i * sin(w i), by its two-term recurrence (no sin/exp per sample)
+        let y2 = 0,
+          y1 = amp * r * Math.sin(w);
+        for (let i = 1; i < end; i++) {
+          x[at + i] += y1;
+          const y = c * y1 - r2 * y2;
+          y2 = y1;
+          y1 = y;
+        }
+      }
+      for (let i = 0; i < n; i++) d[i] = x[i];
+      for (let i = 0; i < fade; i++) d[i] = x[i] * (i / fade) + x[n + i] * (1 - i / fade);
+    }
+    return (this.cache.rain = b);
+  },
+  // Steady weather sound: rain, or wind that rises and falls. k: weather kind, amt: 0-1
   weatherBed(k, amt) {
     if (!this.a || this.a.state !== 'running') return;
     const a = this.a,
       t = a.currentTime;
     if (!this.wb) {
-      const loop = (filters, lfo) => {
+      const loop = (filters, lfo, buf) => {
         const s = a.createBufferSource(),
           g = a.createGain();
-        s.buffer = this.bedNoise();
+        s.buffer = buf || this.bedNoise();
         s.loop = true;
         let node = s;
         for (const [type, f, q] of filters) {
@@ -894,15 +943,19 @@ const AU = {
         return g;
       };
       this.wb = {
-        rain: loop([
-          ['highpass', 500, 0.7],
-          ['bandpass', 2600, 0.35],
-        ]),
+        rain: loop(
+          [
+            ['highpass', 90, 0.7],
+            ['lowpass', 6500, 0.5],
+          ],
+          0,
+          this.rainBuf(),
+        ),
         wind: loop([['lowpass', 420, 2.5]], 0.07),
       };
     }
-    const r = k === 'rain' ? 0.08 * amt : 0,
-      w = (k === 'snow' ? 0.11 : k === 'fog' ? 0.07 : k === 'rain' ? 0.04 : 0) * amt;
+    const r = k === 'rain' ? 0.3 * amt : 0, // about 7 dB under the old hiss
+      w = (k === 'snow' ? 0.11 : k === 'fog' ? 0.07 : k === 'rain' ? 0.02 : 0) * amt;
     this.wb.rain.gain.setTargetAtTime(r, t, 0.5);
     this.wb.wind.gain.setTargetAtTime(w, t, 0.6);
   },

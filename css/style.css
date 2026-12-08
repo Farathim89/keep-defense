@@ -353,6 +353,15 @@ input[type='range']::-moz-range-thumb {
   color: var(--dim);
   flex: 1;
 }
+/* two perk choices side by side */
+.card .opts {
+  display: flex;
+  gap: 8px;
+}
+.card p b {
+  color: #c9bfa6;
+  font-weight: 600;
+}
 .card button {
   align-self: flex-start;
   min-height: 38px;
@@ -412,7 +421,7 @@ input[type='range']::-moz-range-thumb {
 }
 .ach {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 7px;
 }
 .a {

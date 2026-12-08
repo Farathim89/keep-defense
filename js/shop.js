@@ -37,13 +37,63 @@ function items(tab = S.shopTab) {
       },
     ];
   }
-  if (tab === 'knight') {
-    const st = kStats(),
-      up = (id, name, lv, costs, desc) => ({
+  if (tab === 'ranger') {
+    const st = rStats(),
+      up = (id, name, lv, costs, req, desc) => ({
         id,
         h: `${name} · level ${lv} / 3`,
-        p: S.knight ? desc : 'Hire a knight first. ' + desc,
-        c: S.knight && lv < 3 ? costs[lv] : null,
+        p: !S.ranger
+          ? 'Hire a ranger first. ' + desc
+          : S.lvl < req
+            ? `Needs a ${LV[req].name}. ` + desc
+            : desc,
+        c: S.ranger && S.lvl >= req && lv < 3 ? costs[lv] : null,
+      });
+    return [
+      S.ranger
+        ? {
+            id: 'rinfo',
+            h: `${S.rName} · level ${S.rLvl}`,
+            p: `${Math.round(st.dmg)} damage an arrow, a shot every ${st.rate.toFixed(1)} s${st.pierce > 1 ? ', piercing' : ''}${st.volley ? ', volleys' : ''}. ${S.rLvl < RANGER.maxLvl ? `${S.rXp} / ${kNeed(S.rLvl)} experience to the next level.` : 'At the height of their power.'}`,
+            c: null,
+          }
+        : {
+            id: 'ranger',
+            h: 'Hire a ranger',
+            p:
+              S.lvl < RANGER.req
+                ? `Needs a ${LV[RANGER.req].name}. A keen-eyed ranger who shoots the most dangerous raiders first.`
+                : 'A keen-eyed ranger takes the wall and shoots the most dangerous raiders first: sappers with kegs, climbers and enemy archers.',
+            c: S.lvl < RANGER.req ? null : RANGER.hire,
+          },
+      up('rBow', "Ranger's bow", S.rBow, RANGER.bow, 3, 'A heavier war bow: 30% more damage per level.'),
+      up(
+        'rQuiver',
+        "Ranger's quiver",
+        S.rQuiver,
+        RANGER.quiver,
+        4,
+        'A deeper quiver: draws 12% quicker per level.',
+      ),
+      {
+        id: 'rabout',
+        h: 'How a ranger fights',
+        p: 'Safe up on the wall. Their arrows find the gaps in shields. Grows stronger from every kill: arrows pierce a second raider from level 5, and every third shot is a volley of three from level 8.',
+        c: null,
+      },
+    ];
+  }
+  if (tab === 'knight') {
+    const st = kStats(),
+      up = (id, name, lv, costs, req, desc) => ({
+        id,
+        h: `${name} · level ${lv} / 3`,
+        p: !S.knight
+          ? 'Hire a knight first. ' + desc
+          : S.lvl < req
+            ? `Needs a ${LV[req].name}. ` + desc
+            : desc,
+        c: S.knight && S.lvl >= req && lv < 3 ? costs[lv] : null,
       });
     return [
       S.knight
@@ -62,14 +112,26 @@ function items(tab = S.shopTab) {
                 : 'A sworn knight guards your gate, holding off two raiders at a time so they cannot strike the wall, and cutting down any who come close.',
             c: S.lvl < KNIGHT.req ? null : KNIGHT.hire,
           },
-      up('kArms', "Knight's arms", S.kArms, KNIGHT.arms, 'A keener blade: 30% more damage per level.'),
-      up('kArmor', "Knight's armour", S.kArmor, KNIGHT.armor, 'Heavier plate: 30% more health per level.'),
-      {
-        id: 'kabout',
-        h: 'How a knight fights',
-        p: 'Grows stronger from every kill: holds 3 raiders at once from level 4 and 4 from level 8, and cleaves through crowds from level 5. Catches breath between fights. Gets back up 18 s after falling, sooner if you cast Mend Walls.',
-        c: null,
-      },
+      up('kArms', "Knight's arms", S.kArms, KNIGHT.arms, 2, 'A keener blade: 30% more damage per level.'),
+      up('kArmor', "Knight's armour", S.kArmor, KNIGHT.armor, 3, 'Heavier plate: 30% more health per level.'),
+      kPerkDue()
+        ? (([L, a, b]) => ({
+            id: 'kperk',
+            h: `Choose a perk · level ${L}`,
+            p: `<b>${a[1]}:</b> ${a[2]}<br><b>${b[1]}:</b> ${b[2]}`,
+            c: null,
+            opts: [a, b],
+          }))(kPerkDue())
+        : {
+            id: 'kabout',
+            h: S.kPerks.length ? 'Perks' : 'How a knight fights',
+            p: S.kPerks.length
+              ? S.kPerks.map(kPerkName).join(', ') +
+                '.' +
+                (S.kPerks.length < 3 ? ` Another perk at level ${KPERKS[S.kPerks.length][0]}.` : '')
+              : 'Grows stronger from every kill: holds 3 raiders at once from level 4 and 4 from level 8, and cleaves through crowds from level 5. Picks a perk at levels 3, 6 and 9. Gets back up 18 s after falling, sooner if you cast Mend Walls.',
+            c: null,
+          },
     ];
   }
   if (tab === 'def')
@@ -163,15 +225,22 @@ function renderShop() {
   const el = $('pShop'),
     tab = (id, l) => `<button class="tab${S.shopTab === id ? ' on' : ''}" data-tab="${id}">${l}</button>`;
   el.innerHTML = `<h2>Night ${S.night} survived</h2><p class="sub">The raiders fall back to the hills. You earn ${S.lastBonus} gold for holding${S.lastTax ? ` (${S.lastTax} of it town tax)` : ''}. ${S.kills} slain so far · ${DIFF[S.diff].name} · progress saved.</p>
- <div class="tabs">${tab('keep', 'Keep & Garrison')}${tab('def', 'Defences')}${tab('spell', 'Spells')}${tab('knight', 'Knight')}</div>
+ <div class="tabs">${tab('keep', 'Keep & Garrison')}${tab('def', 'Defences')}${tab('spell', 'Spells')}${tab('knight', 'Knight' + (kPerkDue() ? ' ★' : ''))}${tab('ranger', 'Ranger')}</div>
  <div class="grid">${items()
    .map(
      it =>
-       `<div class="card"><h3>${it.h}</h3><p>${it.p}</p>${it.c == null ? '' : `<button data-id="${it.id}" ${S.gold < it.c ? 'disabled' : ''}>${it.lbl ? it.lbl + ' · ' : ''}${it.c} gold</button>`}</div>`,
+       `<div class="card"><h3>${it.h}</h3><p>${it.p}</p>${it.opts ? `<span class="opts">${it.opts.map(o => `<button data-perk="${o[0]}">${o[1]}</button>`).join('')}</span>` : it.c == null ? '' : `<button data-id="${it.id}" ${S.gold < it.c ? 'disabled' : ''}>${it.lbl ? it.lbl + ' · ' : ''}${it.c} gold</button>`}</div>`,
    )
    .join('')}</div>
  <div class="row"><span class="gold">${S.gold} gold</span><span style="display:flex;gap:10px"><button class="ghost" id="bShopQuit">Main Menu</button><button class="ghost" id="bShopTree">Upgrade Tree</button><button class="ghost" id="bShopSet">Settings</button><button class="big" id="bNext">Face Night ${S.night + 1}</button></span></div>`;
   el.querySelectorAll('[data-id]').forEach(b => (b.onclick = () => buy(b.dataset.id)));
+  el.querySelectorAll('[data-perk]').forEach(
+    b =>
+      (b.onclick = () => {
+        choosePerk(b.dataset.perk);
+        renderShop();
+      }),
+  );
   el.querySelectorAll('[data-tab]').forEach(
     b =>
       (b.onclick = () => {
@@ -188,9 +257,13 @@ function renderShop() {
   $('bShopTree').onclick = () => openTree('pShop');
 }
 function buy(id) {
-  const it = [...items('keep'), ...items('def'), ...items('spell'), ...items('knight')].find(
-    i => i.id === id,
-  );
+  const it = [
+    ...items('keep'),
+    ...items('def'),
+    ...items('spell'),
+    ...items('knight'),
+    ...items('ranger'),
+  ].find(i => i.id === id);
   if (!it || it.c == null || S.gold < it.c) return;
   S.gold -= it.c;
   AU.play('buy');
@@ -200,6 +273,7 @@ function buy(id) {
     S.hp = S.maxHp;
     castleC = drawCastle();
     buildDef();
+    rangerReset(); // the ranger moves up to the new wall
     AU.play('build');
     S.shake = 5;
     for (let i = 0; i < 40; i++) dust(rand(20, LV[S.lvl].wall), GY - rand(0, 160), 1);
@@ -244,6 +318,15 @@ function buy(id) {
     AU.play('horn');
     S.banner = { t: S.kName, sub: 'swears to guard your gate', life: 2.6 };
   }
+  if (id === 'ranger') {
+    S.ranger = 1;
+    S.rName = RANGER.names[Math.floor(rand(RANGER.names.length))];
+    rangerReset();
+    AU.play('horn');
+    S.banner = { t: S.rName, sub: 'the ranger takes the wall', life: 2.6 };
+  }
+  if (id === 'rBow') S.rBow++;
+  if (id === 'rQuiver') S.rQuiver++;
   if (id === 'kArms') S.kArms++;
   if (id === 'kArmor') {
     S.kArmor++;

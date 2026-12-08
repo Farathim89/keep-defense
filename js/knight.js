@@ -2,7 +2,8 @@
 // The hero knight: hired at camp, guards the ground in front of the gate. Raiders who reach the knight
 // stop and fight instead of hitting the wall. The knight steps out to strike raiders within reach of the
 // gate, levels up from kills, heals between fights, and gets back up some time after falling.
-// Saved per run in S: knight (0/1), kName, kLvl, kXp, kArms, kArmor. S.kn is the figure on the field.
+// Saved per run in S: knight (0/1), kName, kLvl, kXp, kArms, kArmor, kPerks. S.kn is the figure on the field.
+// At levels 3, 6 and 9 the knight earns a perk: one of two, picked at camp in the Knight tab.
 
 const KNIGHT = {
   hire: 220, // gold; needs a Cabin & Palisade
@@ -21,6 +22,41 @@ const KNIGHT = {
     'Sir Osric',
   ],
 };
+// Perks, in pairs: [level, [id, name, description], [id, name, description]]
+const KPERKS = [
+  [
+    3,
+    ['wall', 'Shield Wall', 'Takes 25% less damage.'],
+    ['cry', 'Battle Cry', 'Your archers draw 25% faster while the knight fights.'],
+  ],
+  [
+    6,
+    ['sweep', 'Wide Sweep', 'Cleaving swings hit everyone for full damage and knock raiders back.'],
+    ['wind', 'Second Wind', 'Heals 6% health with every kill.'],
+  ],
+  [
+    9,
+    ['stand', 'Unbreakable', 'Once a night, stands back up at half health instead of falling.'],
+    ['champ', 'Champion', 'Holds two more raiders at once, and strikes bosses and giants twice as hard.'],
+  ],
+];
+const kHas = id => (S.kPerks || []).includes(id);
+// The perk pair waiting to be picked, if any (the knight reached its level and has not chosen yet)
+const kPerkDue = () =>
+  S.knight ? KPERKS.find(([L], i) => S.kLvl >= L && (S.kPerks || []).length <= i) : null;
+function kPerkName(id) {
+  for (const [, a, b] of KPERKS) for (const p of [a, b]) if (p[0] === id) return p[1];
+  return id;
+}
+function choosePerk(id) {
+  const due = kPerkDue();
+  if (!due || (due[1][0] !== id && due[2][0] !== id)) return;
+  S.kPerks = [...(S.kPerks || []), id];
+  AU.play('ach');
+  checkAch();
+  saveRun();
+}
+
 // Health, damage per swing, seconds between swings, and whether swings cleave (level 5+)
 function kStats() {
   const L = S.kLvl;
@@ -39,12 +75,23 @@ const kPost = () => LV[S.lvl].wall + 26;
 // Puts the knight at the post with full health (start of a night, after hiring, after loading)
 function knightReset() {
   S.kn = S.knight
-    ? { x: kPost(), hp: kStats().max, down: 0, cd: 0.5, ph: 0, face: 1, swing: 0, moving: 0 }
+    ? {
+        x: kPost(),
+        hp: kStats().max,
+        down: 0,
+        cd: 0.5,
+        ph: 0,
+        face: 1,
+        swing: 0,
+        moving: 0,
+        stood: 0,
+        fight: 0,
+      }
     : null;
 }
 
 // How many raiders the knight can hold at once; the rest slip past to the wall
-const kHold = () => 2 + (S.kLvl >= 4) + (S.kLvl >= 8);
+const kHold = () => 2 + (S.kLvl >= 4) + (S.kLvl >= 8) + (kHas('champ') ? 2 : 0);
 // Does a walking raider bump into the knight and stop to fight? Sappers and rams push past; archers and
 // casters stay back anyway.
 function knightBlocks(e) {
@@ -64,8 +111,16 @@ function knightBlocks(e) {
 function knightHurt(d) {
   const k = S.kn;
   if (!k || k.down) return;
-  k.hp -= d;
+  k.hp -= d * (kHas('wall') ? 0.75 : 1);
   k.flash = 0.12;
+  if (k.hp <= 0 && kHas('stand') && !k.stood) {
+    // Unbreakable: once a night, back on their feet
+    k.stood = 1;
+    k.hp = kStats().max * 0.5;
+    text(k.x, GY - 70, 'Unbreakable!', '#c2ad7a');
+    AU.play('clank');
+    return;
+  }
   if (k.hp <= 0) {
     k.hp = 0;
     k.down = KNIGHT.downTime;
@@ -100,6 +155,7 @@ function knightHeal(frac) {
 
 function knightKill(e) {
   ST.kKills++;
+  if (kHas('wind') && S.kn) S.kn.hp = Math.min(kStats().max, S.kn.hp + kStats().max * 0.06);
   S.kXp += e.t.boss ? 12 : e.type === 'giant' ? 5 : e.t.mass >= 2 ? 2 : 1;
   while (S.kLvl < KNIGHT.maxLvl && S.kXp >= kNeed(S.kLvl)) {
     S.kXp -= kNeed(S.kLvl);
@@ -108,6 +164,7 @@ function knightKill(e) {
     if (k) {
       k.hp = Math.min(kStats().max, k.hp + kStats().max * 0.3);
       text(k.x, GY - 70, 'Level ' + S.kLvl + '!', '#c2ad7a');
+      if (KPERKS.some(p => p[0] === S.kLvl)) text(k.x, GY - 88, 'Perk ready: choose at camp', '#a89a6a');
     }
     AU.play('ach');
   }
@@ -123,6 +180,7 @@ function knightUpdate(dt) {
   k.swing = Math.max(0, k.swing - dt * 3.3);
   k.flash = Math.max(0, (k.flash || 0) - dt);
   k.moving = 0;
+  k.fight = 0;
   if (k.down) {
     if (S.mode !== 'play') {
       k.down = 0;
@@ -165,6 +223,7 @@ function knightUpdate(dt) {
     return;
   }
   const reach = 20 + 8 * tg.s;
+  k.fight = 1;
   k.face = tg.x >= k.x ? 1 : -1;
   if (Math.abs(tg.x - k.x) > reach) {
     k.x = clamp(k.x + k.face * 70 * dt, post - 40, post + 110);
@@ -186,10 +245,12 @@ function knightUpdate(dt) {
           Math.abs(e.x - k.x) <= reach + 6,
       )
     : [tg];
+  const sweep = kHas('sweep');
   hits.forEach(e => {
-    damage(e, st.dmg * (e === tg ? 1 : 0.6)); // cleaving swings hit the others for 60%
+    const big = kHas('champ') && (e.t.boss || e.type === 'giant') ? 2 : 1;
+    damage(e, st.dmg * big * (e === tg || sweep ? 1 : 0.6)); // cleaving swings hit the others for 60%
     if (e.dead) knightKill(e);
-    else if (e.t.mass < 3 && e.state === 'walk') e.x += 5; // knocked back a step
+    else if (e.t.mass < 3 && e.state === 'walk') e.x += sweep ? 14 : 5; // knocked back a step
   });
   AU.play(tg.t.mass >= 50 || tg.type === 'shield' ? 'clank' : 'hit');
   part(

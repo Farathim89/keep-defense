@@ -53,7 +53,7 @@ function update(dt) {
       spawn(S.q.shift());
       S.spawnT = Math.max(0.35, 1.7 - S.night * 0.06) * rand(0.5, 1.4);
     }
-    const rate = 2.1 * Math.pow(0.9, S.archLvl),
+    const rate = 2.1 * Math.pow(0.9, S.archLvl) * (kHas('cry') && S.kn && S.kn.fight ? 0.8 : 1), // Battle Cry
       dmg = 9 + 4 * S.archLvl;
     for (const d of S.def) {
       d.harass = Math.max(0, (d.harass || 0) - dt);
@@ -135,6 +135,7 @@ function update(dt) {
   }
   S.heavyT -= dt;
   knightUpdate(dt);
+  rangerUpdate(dt);
   for (const f of S.fires) {
     f.life -= dt * (wxIs('rain') ? 2.5 : 1); // rain puts fires out
 
@@ -429,7 +430,18 @@ function update(dt) {
     a.y += a.vy * dt;
     if (a.f) {
       for (const e of S.enemies)
-        if (!e.dead && hitE(e, a.x, a.y, 2)) {
+        if (!e.dead && hitE(e, a.x, a.y, 2) && !(a.hit && a.hit.has(e.id))) {
+          if (a.rg) {
+            // a ranger arrow: finds the gap in a shield, may pass on through
+            a.hit.add(e.id);
+            if (--a.pierce <= 0) a.life = 0;
+            damage(e, a.dmg * (e.type === 'warlord' ? 0.5 : 1));
+            AU.play(e.type === 'warlord' ? 'clank' : 'hit');
+            blood(a.x, a.y, 2);
+            if (e.dead) rangerKill(e);
+            if (a.life <= 0) break;
+            continue;
+          }
           a.life = 0;
           if (e.type === 'shield' && (e.state === 'walk' || e.state === 'attack') && a.vx > 0) {
             AU.play('clank');

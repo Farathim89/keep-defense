@@ -84,6 +84,16 @@ function newState() {
     kArms: 0,
     kArmor: 0,
     kn: null,
+    kPerks: [], // perks picked at levels 3, 6 and 9
+    // the ranger (ranger.js): hired?, name, level, experience, bow and quiver upgrades, rg = the figure on the wall
+    ranger: 0,
+    rName: '',
+    rLvl: 1,
+    rXp: 0,
+    rBow: 0,
+    rQuiver: 0,
+    rg: null,
+    blood: 0, // is tonight a blood moon (weather.js)
     q: [],
     spawnT: 0,
     clearT: -1,

@@ -11,9 +11,19 @@ const WEATHER = {
   snow: { name: 'Snow', sub: 'Snow falls. The horde wades slowly' }, // walkers move at 85% speed
 };
 
-// The weather of night n: half the nights are clear, the first two always are.
+// Blood moon nights: a rare event from night 7 on, never on a boss or giant night (every 5th), never two
+// in a row. 60% more raiders, each worth double gold. Picked from the night number, like the weather.
+function bloodRoll(n) {
+  if (n < 7 || n % 5 === 0) return false;
+  let r = Math.sin(n * 91.17 + 3.31) * 15731.743;
+  r -= Math.floor(r);
+  return r < 0.16; // nights 12 and 17 of the siege, then now and then in Endless
+}
+const bloodFor = n => bloodRoll(n) && !bloodRoll(n - 1);
+
+// The weather of night n: half the nights are clear, the first two always are, and so are blood moons.
 function weatherFor(n) {
-  if (n <= 2) return 'clear';
+  if (n <= 2 || bloodFor(n)) return 'clear';
   let r = Math.sin(n * 127.1 + 0.37) * 43758.5453;
   r -= Math.floor(r);
   return r < 0.5 ? 'clear' : r < 0.7 ? 'rain' : r < 0.85 ? 'fog' : 'snow';

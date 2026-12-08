@@ -47,6 +47,7 @@ function continueRun() {
   castleC = drawCastle();
   buildDef();
   knightReset();
+  rangerReset();
   renderShop();
   show('pShop');
 }

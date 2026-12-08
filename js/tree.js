@@ -25,6 +25,7 @@ const TREE = [
       ['mage', 'Mage tower'],
       ['frost', 'Frost Fog'],
       ['kArms', "Knight's arms"],
+      ['ranger', 'Ranger'],
     ],
   ],
   [
@@ -32,6 +33,7 @@ const TREE = [
     [
       ['oil', 'Boiling oil'],
       ['kArmor', "Knight's armour"],
+      ['rBow', "Ranger's bow"],
     ],
   ],
   [
@@ -39,6 +41,7 @@ const TREE = [
     [
       ['cata', 'Catapult'],
       ['moat', 'Moat'],
+      ['rQuiver', "Ranger's quiver"],
     ],
   ],
   [5, []],
@@ -52,7 +55,7 @@ function openTree(from) {
 }
 function renderTree() {
   const can = S.mode === 'shop',
-    all = [...items('keep'), ...items('def'), ...items('spell'), ...items('knight')],
+    all = [...items('keep'), ...items('def'), ...items('spell'), ...items('knight'), ...items('ranger')],
     by = Object.fromEntries(all.map(i => [i.id, i]));
   const LVM = {
     archer: [S.archers, 6],
@@ -69,6 +72,9 @@ function renderTree() {
     knight: [S.knight, 1],
     kArms: [S.kArms, 3],
     kArmor: [S.kArmor, 3],
+    ranger: [S.ranger, 1],
+    rBow: [S.rBow, 3],
+    rQuiver: [S.rQuiver, 3],
   };
   const btn = (id, c) =>
     `<button data-tid="${id}" ${!can || S.gold < c ? 'disabled' : ''}>${c} gold</button>`;
@@ -94,7 +100,7 @@ function renderTree() {
             ? `<small style="margin-top:6px">Needs ${L.name}</small>`
             : it && it.c != null
               ? btn(id, it.c)
-              : `<small style="margin-top:6px">${id === 'archer' ? 'Raise the keep for a post' : (id === 'kArms' || id === 'kArmor') && !S.knight ? 'Hire a knight first' : 'Not available yet'}</small>`;
+              : `<small style="margin-top:6px">${id === 'archer' ? 'Raise the keep for a post' : (id === 'kArms' || id === 'kArmor') && !S.knight ? 'Hire a knight first' : (id === 'rBow' || id === 'rQuiver') && !S.ranger ? 'Hire a ranger first' : 'Not available yet'}</small>`;
         return `<div class="tn${locked ? ' lock' : max ? ' own' : ''}"><h4>${nm}</h4>${pips}${act}</div>`;
       })
       .join('')}</div>`;

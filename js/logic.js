@@ -11,7 +11,7 @@ function damage(e, d, root) {
   e.hp -= d;
   if (d >= 1) e.flash = 0.12;
   if (e.hp <= 0) {
-    const gd = e.raised ? 1 : Math.max(1, Math.round(e.t.gold * DIFF[S.diff].gold));
+    const gd = e.raised ? 1 : Math.max(1, Math.round(e.t.gold * DIFF[S.diff].gold)) * (S.blood ? 2 : 1);
     e.dead = true;
     S.gold += gd;
     S.kills++;
@@ -306,6 +306,13 @@ function buildWave(n) {
 function startNight() {
   S.night++;
   S.q = buildWave(S.night);
+  S.blood = bloodFor(S.night) ? 1 : 0;
+  if (S.blood) {
+    // a blood moon: 60% more raiders mixed into the wave (no extra giants or bosses)
+    const extra = buildWave(S.night).filter(t => t !== 'giant' && !TYPES[t].boss);
+    extra.length = Math.round(extra.length * 0.6);
+    for (const t of extra) S.q.splice(1 + Math.floor(rand(S.q.length)), 0, t);
+  }
   S.spawnT = 2;
   S.clearT = -1;
   S.mode = 'play';
@@ -338,9 +345,19 @@ function startNight() {
                       : 'They come again';
   S.weather = weatherFor(S.night);
   knightReset();
-  S.banner = { t: 'Night ' + S.night, sub: nw, w: WEATHER[S.weather].sub, life: 3.2 };
+  rangerReset();
+  S.banner = S.blood
+    ? {
+        t: 'Night ' + S.night,
+        sub: nw,
+        w: 'A blood moon rises. The horde swells, and every raider is worth double gold',
+        wc: '#b0605a',
+        life: 3.4,
+      }
+    : { t: 'Night ' + S.night, sub: nw, w: WEATHER[S.weather].sub, life: 3.2 };
   if (S.endless && S.night >= 40) unlock('endless40');
   AU.play('horn');
+  if (S.blood) AU.play('raise');
   show(null);
 }
 function endNight() {
@@ -363,6 +380,8 @@ function endNight() {
   S.wxSeen = [...new Set([...(S.wxSeen || []), w])];
   if (w === 'fog' && S.nightDmg <= 0) unlock('ghost');
   if (S.wxSeen.length >= 4) unlock('seasons');
+  if (S.blood) ST.bloodN++;
+  S.blood = 0;
   checkAch();
   saveStats();
   S.rocks = [];

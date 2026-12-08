@@ -16,7 +16,7 @@ const A4 = [
   [180, 360],
   [222, 480],
   [268, 480],
-  [314, 430],
+  [306, 430],
 ];
 // Archer post positions [x, y] for each keep stage (the number of posts is the archer limit)
 const ARCH = [
@@ -33,11 +33,11 @@ const ARCH = [
   [
     [95, 400],
     [165, 400],
-    [242, 500],
-    [272, 500],
+    [234, 500],
+    [261, 500],
   ],
   A4,
-  [...A4, [400, 410]],
+  [...A4, [393, 410]],
 ];
 // Chimney smoke spots per stage
 const CHIM = [
@@ -254,6 +254,12 @@ const ACH = [
   ['knight', 'Sworn Sword', 'Hire a knight', () => S.knight >= 1],
   ['knight10', 'Champion of the Gate', 'Raise your knight to level 10', () => S.kLvl >= 10],
   ['kkills', 'The Gate Holds', 'Your knights slay 200 raiders', () => ST.kKills >= 200],
+  ['perks', 'Battle-Hardened', 'Give your knight all three perks', () => (S.kPerks || []).length >= 3],
+  // the ranger (ranger.js) and blood moons (weather.js)
+  ['ranger', 'Eagle Eye', 'Hire a ranger', () => S.ranger >= 1],
+  ['rkills', 'Sharp Eyes', 'Your rangers slay 300 raiders', () => ST.rKills >= 300],
+  ['blood1', 'Red Harvest', 'Survive a blood moon', () => ST.bloodN >= 1],
+  ['blood3', 'Moonstruck', 'Survive 3 blood moons', () => ST.bloodN >= 3],
 ];
 // Unlockable looks: [id, name, swatch colour, achievement that unlocks it (none = free)]
 const LOOKS = {
@@ -264,6 +270,7 @@ const LOOKS = {
     ['violet', 'Violet', '#3a2c4a', 'arch'],
     ['gold', 'Old Gold', '#5c4b26', 'town'],
     ['bone', 'Bone White', '#6b665a', 'necro'],
+    ['forest', 'Ranger Green', '#2f4030', 'rkills'],
   ],
   sky: [
     ['moon', 'Moonlit', '#aab1be'],
@@ -271,6 +278,7 @@ const LOOKS = {
     ['blood', 'Blood Moon', '#94645f', 'n30'],
     ['aurora', 'Pale Aurora', '#7fa89a', 'endless40'],
     ['winter', 'Winter Moon', '#c4cdda', 'winter'],
+    ['ember', 'Ember Dusk', '#b07a5a', 'blood3'],
   ],
   stone: [
     ['grey', 'Grey Stone', '#383e4a'],
@@ -301,6 +309,9 @@ const SKIES = {
   blood: { c: ['#130b14', '#24161f', '#38252c'], m: '#94645f', gl: '150,85,80', r: 34 },
   aurora: { c: ['#08111a', '#12212c', '#22363f'], m: '#aab1be', gl: '140,170,175', r: 30, aur: 1 },
   winter: { c: ['#0c1424', '#1a2640', '#303d57'], m: '#c4cdda', gl: '165,180,210', r: 29 },
+  ember: { c: ['#120d14', '#2a1a20', '#4a2e2a'], m: '#d09a72', gl: '200,140,100', r: 36 },
+  // the blood moon event night (weather.js); not a look you can pick
+  bloodmoon: { c: ['#16080c', '#2c1118', '#4a1d22'], m: '#b4493e', gl: '200,75,62', r: 46 },
 };
 // y of the wall top per stage (climbers breach here)
 const WTOP = [546, 520, 518, 500, 430, 410];
@@ -345,4 +356,11 @@ const KEEP = [
   'kXp',
   'kArms',
   'kArmor',
+  'kPerks',
+  'ranger',
+  'rName',
+  'rLvl',
+  'rXp',
+  'rBow',
+  'rQuiver',
 ];
