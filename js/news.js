@@ -5,6 +5,13 @@
 
 const NEWS = [
   {
+    v: '1.5.1',
+    items: [
+      'A third game speed: the Speed button (or F) now steps through ×1, ×2 and ×3.',
+      'The speed button now shows ×1 again when you start or load a run.',
+    ],
+  },
+  {
     v: '1.5.0',
     items: [
       'A hero cleric. Hire one at camp from the Walled Keep on: the cleric prays through the night, getting a fallen knight back up sooner, healing a hurt one and mending your walls.',

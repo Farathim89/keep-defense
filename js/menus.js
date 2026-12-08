@@ -20,6 +20,7 @@ const PANELS = [
 let backTo = 'pMenu';
 function show(id) {
   for (const p of PANELS) $(p).classList.toggle('hidden', p !== id);
+  $('bSpeed').textContent = 'Speed ×' + S.speed; // a new or loaded run starts at ×1
   $('tb').classList.toggle('hidden', S.mode !== 'play' || !!id);
 }
 function back() {
@@ -34,8 +35,9 @@ function togglePause() {
     show('pPause');
   } else show(null);
 }
+// Game speed steps ×1, ×2, ×3 (the game runs that many updates per frame)
 function toggleSpeed() {
-  S.speed = S.speed === 1 ? 2 : 1;
+  S.speed = (S.speed % 3) + 1;
   $('bSpeed').textContent = 'Speed ×' + S.speed;
 }
 function toMenu() {
