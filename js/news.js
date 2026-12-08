@@ -5,6 +5,15 @@
 
 const NEWS = [
   {
+    v: '1.5.0',
+    items: [
+      'A hero cleric. Hire one at camp from the Walled Keep on: the cleric prays through the night, getting a fallen knight back up sooner, healing a hurt one and mending your walls.',
+      'Cleric perks at levels 3, 6 and 9, like Smite or Rise Again, and Blessed oils and a Hymnal to buy.',
+      'Name your sieges: type a name when you start a new game, or rename a slot on the Save Slots screen.',
+      'Three new achievements.',
+    ],
+  },
+  {
     v: '1.4.0',
     items: [
       'The harvest festival. Once a run, after night 14, the town feasts instead of fighting: the walls are mended, fireworks light the sky, and a travelling merchant sells rare wares.',

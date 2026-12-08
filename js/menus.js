@@ -30,7 +30,7 @@ function togglePause() {
   S.paused = !S.paused;
   if (S.paused) {
     if (S.held) release();
-    $('pauseInfo').textContent = `night ${S.night} · ${DIFF[S.diff].name}`;
+    $('pauseInfo').textContent = `night ${S.night} · ${DIFF[S.diff].name}${S.name ? ' · ' + S.name : ''}`;
     show('pPause');
   } else show(null);
 }
@@ -54,7 +54,7 @@ function updBest() {
     : 'Hold the line. Raise a hut into a castle town.';
   $('bCont').classList.toggle('hidden', !run);
   $('bPlay').classList.toggle('ghost', !!run);
-  if (run) $('bCont').textContent = `Continue · Night ${run.night + 1}`;
+  if (run) $('bCont').textContent = `Continue · ${run.name ? run.name + ' · ' : ''}Night ${run.night + 1}`;
 }
 // The slot a new game will save to: picked on the difficulty screen
 let pickSlot = 1;
@@ -84,6 +84,7 @@ function openNew(slot) {
   // the slot asked for, else the last one used if it is free, else the first free one, else the last used
   const free = [...Array(SLOTS)].map((_, i) => i + 1).filter(n => !slotRun(n));
   pickSlot = slot || (free.includes(SLOT) ? SLOT : free[0] || SLOT);
+  $('runName').value = '';
   renderSlotPick();
   show('pDiff');
 }
@@ -92,13 +93,41 @@ function renderSlots() {
   $('slotList').innerHTML = Array.from({ length: SLOTS }, (_, i) => {
     const n = i + 1,
       run = slotRun(n);
-    return `<div class="slot${run ? '' : ' empty'}"><div><b>Slot ${n}${n === SLOT && run ? ' · last played' : ''}</b><small>${run ? slotLine(run) : 'Empty'}</small></div><span>${
+    return `<div class="slot${run ? '' : ' empty'}"><div><b>Slot ${n}${run && run.name ? ' · ' + esc(run.name) : ''}${n === SLOT && run ? ' <i>last played</i>' : ''}</b><small>${run ? slotLine(run) : 'Empty'}</small></div><span>${
       run
-        ? `<button data-load="${n}">Continue</button><button class="ghost" data-del="${n}">Delete</button>`
+        ? `<button data-load="${n}">Continue</button><button class="ghost" data-ren="${n}">Rename</button><button class="ghost" data-del="${n}">Delete</button>`
         : `<button data-new="${n}">New game</button>`
     }</span></div>`;
   }).join('');
   const el = $('slotList');
+  // Rename: the slot title turns into a text box; Enter or leaving the box saves, Escape cancels
+  el.querySelectorAll('[data-ren]').forEach(
+    b =>
+      (b.onclick = () => {
+        const n = +b.dataset.ren,
+          t = b.closest('.slot').querySelector('b'),
+          inp = document.createElement('input');
+        inp.type = 'text';
+        inp.maxLength = 20;
+        inp.placeholder = 'Name this siege';
+        inp.value = slotRun(n).name || '';
+        t.replaceWith(inp);
+        inp.focus();
+        let done = false;
+        const fin = save => {
+          if (done) return;
+          done = true;
+          if (save) nameSlot(n, inp.value);
+          renderSlots();
+          updBest();
+        };
+        inp.onkeydown = ev => {
+          if (ev.key === 'Enter') fin(true);
+          if (ev.key === 'Escape') fin(false);
+        };
+        inp.onblur = () => fin(true);
+      }),
+  );
   el.querySelectorAll('[data-load]').forEach(b => (b.onclick = () => continueRun(+b.dataset.load)));
   el.querySelectorAll('[data-new]').forEach(b => (b.onclick = () => openNew(+b.dataset.new)));
   el.querySelectorAll('[data-del]').forEach(
@@ -115,11 +144,12 @@ function renderSlots() {
       }),
   );
 }
-function newGame(diff) {
+function newGame(diff, name = '') {
   ST.games++;
   saveStats();
   S = newState();
   S.diff = DIFF[diff] ? diff : 'normal';
+  S.name = String(name).trim().slice(0, 20);
   castleC = drawCastle();
   buildDef();
   startNight();
@@ -136,7 +166,7 @@ document.querySelectorAll('[data-diff]').forEach(
     (b.onclick = () => {
       AU.init();
       SLOT = pickSlot; // the new run saves to the slot picked
-      newGame(b.dataset.diff);
+      newGame(b.dataset.diff, $('runName').value);
     }),
 );
 $('bHow').onclick = () => {
@@ -188,10 +218,10 @@ $('bWinMenu').onclick = () => {
   clearRun();
   toMenu();
 };
-$('bRestart').onclick = () => newGame(S.diff);
+$('bRestart').onclick = () => newGame(S.diff, S.name);
 $('bQuit').onclick = toMenu;
 $('bQuit2').onclick = toMenu;
-$('bAgain').onclick = () => newGame(S.diff);
+$('bAgain').onclick = () => newGame(S.diff, S.name);
 $('bMenu').onclick = () => togglePause();
 $('bSpeed').onclick = toggleSpeed;
 document.querySelectorAll('[data-back]').forEach(b => (b.onclick = back));

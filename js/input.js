@@ -102,6 +102,7 @@ cv.addEventListener('contextmenu', ev => ev.preventDefault());
 cv.addEventListener('pointerup', release);
 cv.addEventListener('pointercancel', release);
 addEventListener('keydown', ev => {
+  if (ev.target && ev.target.tagName === 'INPUT' && ev.target.type === 'text') return; // typing a name
   const k = ev.key.toLowerCase();
   if (k === 'escape' && S.aim) {
     S.aim = null;
@@ -116,7 +117,9 @@ addEventListener('keydown', ev => {
       closeLooks();
       return;
     }
-    const sub = ['pHow', 'pSet', 'pDiff', 'pAch', 'pTree'].some(p => !$(p).classList.contains('hidden'));
+    const sub = ['pHow', 'pSet', 'pDiff', 'pAch', 'pTree', 'pSlots'].some(
+      p => !$(p).classList.contains('hidden'),
+    );
     if (S.mode === 'play') {
       if (sub) {
         back();

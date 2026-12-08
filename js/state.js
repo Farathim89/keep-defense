@@ -31,6 +31,7 @@ const FOG = [...Array(8)].map(() => ({ x: rand(W), y: rand(560, 650), r: rand(12
 function newState() {
   return {
     mode: 'menu',
+    name: '', // the player's name for this siege (shown with its save slot)
     paused: false,
     speed: 1,
     gold: 0,
@@ -94,6 +95,15 @@ function newState() {
     rQuiver: 0,
     rPerks: [], // perks picked at levels 3, 6 and 9
     rg: null,
+    // the cleric (cleric.js): hired?, name, level, experience, oils and hymnal upgrades, perks, cl = the figure
+    cleric: 0,
+    cName: '',
+    cLvl: 1,
+    cXp: 0,
+    cBless: 0,
+    cHymn: 0,
+    cPerks: [],
+    cl: null,
     blood: 0, // is tonight a blood moon (weather.js)
     // the harvest festival (festival.js): 0 to come, 1 now, 2 done; the merchant's wares; wares bought
     fest: 0,

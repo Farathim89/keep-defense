@@ -44,9 +44,10 @@ const kHas = id => (S.kPerks || []).includes(id);
 // The perk pair waiting to be picked, if any (the knight reached its level and has not chosen yet)
 const kPerkDue = () =>
   S.knight ? KPERKS.find(([L], i) => S.kLvl >= L && (S.kPerks || []).length <= i) : null;
-// The name of any hero's perk (knight or ranger, see RPERKS in ranger.js)
+// The name of any hero's perk (knight, ranger or cleric: see RPERKS in ranger.js, CPERKS in cleric.js)
 function perkName(id) {
-  for (const [, a, b] of [...KPERKS, ...RPERKS]) for (const p of [a, b]) if (p[0] === id) return p[1];
+  for (const [, a, b] of [...KPERKS, ...RPERKS, ...CPERKS])
+    for (const p of [a, b]) if (p[0] === id) return p[1];
   return id;
 }
 // Picks a perk for whichever hero has it waiting
@@ -54,6 +55,7 @@ function choosePerk(id) {
   for (const [due, key] of [
     [kPerkDue(), 'kPerks'],
     [rPerkDue(), 'rPerks'],
+    [cPerkDue(), 'cPerks'],
   ])
     if (due && (due[1][0] === id || due[2][0] === id)) {
       S[key] = [...(S[key] || []), id];
@@ -118,7 +120,7 @@ function knightBlocks(e) {
 function knightHurt(d) {
   const k = S.kn;
   if (!k || k.down) return;
-  k.hp -= d * (kHas('wall') ? 0.75 : 1);
+  k.hp -= d * (kHas('wall') ? 0.75 : 1) * (cHas('sanct') ? 0.8 : 1); // Shield Wall, the cleric's Sanctuary
   k.flash = 0.12;
   if (k.hp <= 0 && kHas('stand') && !k.stood) {
     // Unbreakable: once a night, back on their feet
@@ -130,7 +132,7 @@ function knightHurt(d) {
   }
   if (k.hp <= 0) {
     k.hp = 0;
-    k.down = KNIGHT.downTime;
+    k.down = cHas('rise') ? 6 : KNIGHT.downTime;
     k.swing = 0;
     text(k.x, GY - 60, S.kName + ' falls!', '#a0524a');
     AU.play('breach');

@@ -34,6 +34,7 @@ const TREE = [
       ['oil', 'Boiling oil'],
       ['kArmor', "Knight's armour"],
       ['rBow', "Ranger's bow"],
+      ['cleric', 'Cleric'],
     ],
   ],
   [
@@ -42,9 +43,10 @@ const TREE = [
       ['cata', 'Catapult'],
       ['moat', 'Moat'],
       ['rQuiver', "Ranger's quiver"],
+      ['cBless', 'Blessed oils'],
     ],
   ],
-  [5, []],
+  [5, [['cHymn', 'Hymnal']]],
 ];
 let treeBack = 'pShop';
 function openTree(from) {
@@ -55,7 +57,14 @@ function openTree(from) {
 }
 function renderTree() {
   const can = S.mode === 'shop',
-    all = [...items('keep'), ...items('def'), ...items('spell'), ...items('knight'), ...items('ranger')],
+    all = [
+      ...items('keep'),
+      ...items('def'),
+      ...items('spell'),
+      ...items('knight'),
+      ...items('ranger'),
+      ...items('cleric'),
+    ],
     by = Object.fromEntries(all.map(i => [i.id, i]));
   const LVM = {
     archer: [S.archers, 6],
@@ -75,6 +84,9 @@ function renderTree() {
     ranger: [S.ranger, 1],
     rBow: [S.rBow, 3],
     rQuiver: [S.rQuiver, 3],
+    cleric: [S.cleric, 1],
+    cBless: [S.cBless, 3],
+    cHymn: [S.cHymn, 3],
   };
   const btn = (id, c) =>
     `<button data-tid="${id}" ${!can || S.gold < c ? 'disabled' : ''}>${c} gold</button>`;
@@ -100,7 +112,7 @@ function renderTree() {
             ? `<small style="margin-top:6px">Needs ${L.name}</small>`
             : it && it.c != null
               ? btn(id, it.c)
-              : `<small style="margin-top:6px">${id === 'archer' ? 'Raise the keep for a post' : (id === 'kArms' || id === 'kArmor') && !S.knight ? 'Hire a knight first' : (id === 'rBow' || id === 'rQuiver') && !S.ranger ? 'Hire a ranger first' : 'Not available yet'}</small>`;
+              : `<small style="margin-top:6px">${id === 'archer' ? 'Raise the keep for a post' : (id === 'kArms' || id === 'kArmor') && !S.knight ? 'Hire a knight first' : (id === 'rBow' || id === 'rQuiver') && !S.ranger ? 'Hire a ranger first' : (id === 'cBless' || id === 'cHymn') && !S.cleric ? 'Hire a cleric first' : 'Not available yet'}</small>`;
         return `<div class="tn${locked ? ' lock' : max ? ' own' : ''}"><h4>${nm}</h4>${pips}${act}</div>`;
       })
       .join('')}</div>`;

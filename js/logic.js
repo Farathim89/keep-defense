@@ -346,6 +346,7 @@ function startNight() {
   S.weather = weatherFor(S.night);
   knightReset();
   rangerReset();
+  clericReset();
   S.banner = S.blood
     ? {
         t: 'Night ' + S.night,

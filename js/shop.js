@@ -37,6 +37,57 @@ function items(tab = S.shopTab) {
       },
     ];
   }
+  if (tab === 'cleric') {
+    const st = cStats(),
+      up = (id, name, lv, costs, req, desc) => ({
+        id,
+        h: `${name} · level ${lv} / 3`,
+        p: !S.cleric
+          ? 'Hire a cleric first. ' + desc
+          : S.lvl < req
+            ? `Needs a ${LV[req].name}. ` + desc
+            : desc,
+        c: S.cleric && S.lvl >= req && lv < 3 ? costs[lv] : null,
+      });
+    return [
+      S.cleric
+        ? {
+            id: 'cinfo',
+            h: `${S.cName} · level ${S.cLvl}`,
+            p: `Prays every ${st.rate.toFixed(1)} s: heals the knight ${Math.round(st.knight * 100)}% or mends the walls ${(st.walls * 100).toFixed(1)}%. ${S.cLvl < CLERIC.maxLvl ? `${S.cXp} / ${kNeed(S.cLvl)} experience to the next level.` : 'At the height of their power.'}`,
+            c: null,
+          }
+        : {
+            id: 'cleric',
+            h: 'Hire a cleric',
+            p:
+              S.lvl < CLERIC.req
+                ? `Needs a ${LV[CLERIC.req].name}. A cleric who prays for your knight and your walls through the night.`
+                : 'A cleric prays through the night: gets a fallen knight back up sooner, heals a hurt one, and mends the walls a little.',
+            c: S.lvl < CLERIC.req ? null : CLERIC.hire,
+          },
+      up('cBless', 'Blessed oils', S.cBless, CLERIC.bless, 4, 'Prayers heal 30% more per level.'),
+      up('cHymn', 'Hymnal', S.cHymn, CLERIC.hymn, 5, 'Prays 12% sooner per level.'),
+      cPerkDue()
+        ? (([L, a, b]) => ({
+            id: 'cperk',
+            h: `Choose a perk · level ${L}`,
+            p: `<b>${a[1]}:</b> ${a[2]}<br><b>${b[1]}:</b> ${b[2]}`,
+            c: null,
+            opts: [a, b],
+          }))(cPerkDue())
+        : {
+            id: 'cabout',
+            h: S.cPerks.length ? 'Perks' : 'How a cleric helps',
+            p: S.cPerks.length
+              ? S.cPerks.map(perkName).join(', ') +
+                '.' +
+                (S.cPerks.length < 3 ? ` Another perk at level ${CPERKS[S.cPerks.length][0]}.` : '')
+              : 'Safe behind the walls. Each prayer goes where it is needed most: a fallen knight first, then a hurt knight, then the walls. Grows stronger with every prayer that helps, and picks a perk at levels 3, 6 and 9.',
+            c: null,
+          },
+    ];
+  }
   if (tab === 'ranger') {
     const st = rStats(),
       up = (id, name, lv, costs, req, desc) => ({
@@ -237,7 +288,7 @@ function renderShop() {
   const el = $('pShop'),
     tab = (id, l) => `<button class="tab${S.shopTab === id ? ' on' : ''}" data-tab="${id}">${l}</button>`;
   el.innerHTML = `<h2>Night ${S.night} survived</h2><p class="sub">The raiders fall back to the hills. You earn ${S.lastBonus} gold for holding${S.lastTax ? ` (${S.lastTax} of it town tax)` : ''}. ${S.kills} slain so far · ${DIFF[S.diff].name} · progress saved.</p>
- <div class="tabs">${tab('keep', 'Keep & Garrison')}${tab('def', 'Defences')}${tab('spell', 'Spells')}${tab('knight', 'Knight' + (kPerkDue() ? ' ★' : ''))}${tab('ranger', 'Ranger' + (rPerkDue() ? ' ★' : ''))}</div>
+ <div class="tabs">${tab('keep', 'Keep & Garrison')}${tab('def', 'Defences')}${tab('spell', 'Spells')}${tab('knight', 'Knight' + (kPerkDue() ? ' ★' : ''))}${tab('ranger', 'Ranger' + (rPerkDue() ? ' ★' : ''))}${tab('cleric', 'Cleric' + (cPerkDue() ? ' ★' : ''))}</div>
  <div class="grid">${items()
    .map(
      it =>
@@ -275,6 +326,7 @@ function buy(id) {
     ...items('spell'),
     ...items('knight'),
     ...items('ranger'),
+    ...items('cleric'),
   ].find(i => i.id === id);
   if (!it || it.c == null || S.gold < it.c) return;
   S.gold -= it.c;
@@ -286,6 +338,7 @@ function buy(id) {
     castleC = drawCastle();
     buildDef();
     rangerReset(); // the ranger moves up to the new wall
+    clericReset();
     AU.play('build');
     S.shake = 5;
     for (let i = 0; i < 40; i++) dust(rand(20, LV[S.lvl].wall), GY - rand(0, 160), 1);
@@ -337,6 +390,15 @@ function buy(id) {
     AU.play('horn');
     S.banner = { t: S.rName, sub: 'the ranger takes the wall', life: 2.6 };
   }
+  if (id === 'cleric') {
+    S.cleric = 1;
+    S.cName = CLERIC.names[Math.floor(rand(CLERIC.names.length))];
+    clericReset();
+    AU.play('mend');
+    S.banner = { t: S.cName, sub: 'comes to pray for your keep', life: 2.6 };
+  }
+  if (id === 'cBless') S.cBless++;
+  if (id === 'cHymn') S.cHymn++;
   if (id === 'rBow') S.rBow++;
   if (id === 'rQuiver') S.rQuiver++;
   if (id === 'kArms') S.kArms++;

@@ -14,6 +14,18 @@ let SLOT = clamp(store.get('slot', 1) | 0, 1, SLOTS);
   } catch (e) {}
 })();
 const slotRun = n => store.get('run' + n, null);
+// Text the player typed, made safe to put in the page
+const esc = s =>
+  String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
+// Renames the run in slot n
+function nameSlot(n, name) {
+  const run = slotRun(n);
+  if (!run) return;
+  run.name = String(name || '')
+    .trim()
+    .slice(0, 20);
+  store.set('run' + n, run);
+}
 // One line about a saved run, for the menus
 function slotLine(run) {
   const when = run.saved ? new Date(run.saved).toLocaleDateString() : '';
@@ -70,6 +82,7 @@ function continueRun(n = SLOT) {
   buildDef();
   knightReset();
   rangerReset();
+  clericReset();
   if (S.fest === 1) return openFest(); // left during the harvest festival
   renderShop();
   show('pShop');

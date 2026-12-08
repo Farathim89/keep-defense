@@ -423,6 +423,24 @@ input[type='range']::-moz-range-thumb {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 7px;
+  /* scrolls inside the panel once there are more achievements than fit */
+  max-height: 480px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #5a4f39 transparent;
+}
+#pDiff {
+  top: 40px;
+}
+#pSlots {
+  left: 560px;
+  width: 640px;
+  text-align: left;
+}
+#pSlots h2,
+#pSlots .orn {
+  text-align: center;
 }
 .a {
   padding: 7px 11px;
@@ -651,6 +669,39 @@ input[type='range']::-moz-range-thumb {
 }
 .slotpick {
   justify-content: center;
+}
+/* typing a name for a siege */
+input[type='text'] {
+  font:
+    500 15px 'Alegreya Sans',
+    Georgia,
+    serif;
+  color: #d8cfb8;
+  background: #0b0f17;
+  border: 1px solid #3a3426;
+  border-radius: 4px;
+  padding: 7px 10px;
+  outline: none;
+}
+input[type='text']:focus {
+  border-color: var(--gold);
+}
+input.name {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+}
+.slot input[type='text'] {
+  width: 220px;
+}
+.slot b i {
+  font:
+    italic 500 12px 'Alegreya Sans',
+    Georgia,
+    serif;
+  color: var(--dim);
+  margin-left: 6px;
 }
 /* the travelling merchant's wares, one per row */
 .grid.fest {

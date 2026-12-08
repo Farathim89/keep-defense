@@ -19,6 +19,7 @@ const ST = Object.assign(
     kKills: 0, // raiders slain by knights
     rKills: 0, // raiders slain by rangers
     bloodN: 0, // blood moon nights survived
+    cHeal: 0, // health restored by clerics
   },
   store.get('stats', {}),
 );

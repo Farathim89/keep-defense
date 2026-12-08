@@ -392,6 +392,7 @@ function render() {
     g.fill();
   }
   for (const e of S.enemies) if (e.state === 'corpse') drawEnemy(g, e);
+  drawCleric(g);
   drawKnight(g);
   drawRanger(g);
   drawFest(g);

@@ -261,6 +261,10 @@ const ACH = [
   ['blood1', 'Red Harvest', 'Survive a blood moon', () => ST.bloodN >= 1],
   ['blood3', 'Moonstruck', 'Survive 3 blood moons', () => ST.bloodN >= 3],
   ['rperks', 'Master Archer', 'Give your ranger all three perks', () => (S.rPerks || []).length >= 3],
+  // the cleric (cleric.js)
+  ['cleric', 'Faithful', 'Hire a cleric', () => S.cleric >= 1],
+  ['cheal', 'Mender', 'Your clerics restore 5000 health', () => ST.cHeal >= 5000],
+  ['cperks', 'Saintly', 'Give your cleric all three perks', () => (S.cPerks || []).length >= 3],
   // the harvest festival (festival.js)
   ['fest', 'Harvest Home', 'Celebrate the harvest festival'],
   ['festall', 'Big Spender', "Buy all three of the merchant's wares"],
@@ -371,4 +375,12 @@ const KEEP = [
   'fest',
   'festOffer',
   'rare',
+  'name',
+  'cleric',
+  'cName',
+  'cLvl',
+  'cXp',
+  'cBless',
+  'cHymn',
+  'cPerks',
 ];

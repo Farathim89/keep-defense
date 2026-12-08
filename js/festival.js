@@ -26,8 +26,8 @@ const RARE = [
     'draught',
     "Hero's Draught",
     300,
-    'Your knight and ranger each gain two levels at once.',
-    () => S.knight || S.ranger,
+    'Each of your heroes gains two levels at once.',
+    () => S.knight || S.ranger || S.cleric,
   ],
 ];
 const rareHas = id => !!(S.rare && S.rare[id]);
@@ -88,6 +88,10 @@ function buyRare(id) {
     if (S.ranger) {
       S.rLvl = Math.min(RANGER.maxLvl, S.rLvl + 2);
       S.rXp = 0;
+    }
+    if (S.cleric) {
+      S.cLvl = Math.min(CLERIC.maxLvl, S.cLvl + 2);
+      S.cXp = 0;
     }
     knightReset();
   }

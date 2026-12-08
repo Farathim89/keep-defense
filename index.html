@@ -22,7 +22,7 @@
   Keep Defense. Open this file (or "Play Keep Defense.cmd") to play.
   css/style.css   menus and panels
   js/             the game, one topic per file, loaded in this order:
-                  core, textures, data, settings, music, audio, stats, state, art, scenery, weather, figures, knight, ranger, effects,
+                  core, textures, data, settings, music, audio, stats, state, art, scenery, weather, figures, knight, ranger, cleric, effects,
                   logic, update, render, input, shop, tree, festival, save, records, looks, menus, news, main
 -->
   </head>
@@ -82,6 +82,13 @@
           </div>
           <div class="orn">save slot</div>
           <div class="tabs slotpick" id="slotPick"></div>
+          <input
+            type="text"
+            id="runName"
+            class="name"
+            maxlength="20"
+            placeholder="Name this siege (optional)"
+          />
           <p class="foot" id="diffNote"></p>
           <button class="ghost" data-back style="width: 100%">Back</button>
         </div>
@@ -283,6 +290,7 @@
     <script src="js/figures.js"></script>
     <script src="js/knight.js"></script>
     <script src="js/ranger.js"></script>
+    <script src="js/cleric.js"></script>
     <script src="js/effects.js"></script>
     <script src="js/logic.js"></script>
     <script src="js/update.js"></script>

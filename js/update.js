@@ -136,6 +136,7 @@ function update(dt) {
   S.heavyT -= dt;
   knightUpdate(dt);
   rangerUpdate(dt);
+  clericUpdate(dt);
   festUpdate(dt);
   for (const f of S.fires) {
     f.life -= dt * (wxIs('rain') ? 2.5 : 1); // rain puts fires out
