@@ -1,0 +1,13 @@
+{
+  "name": "keep-defense",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A moonlit stick-figure castle defense game. Open index.html to play; no build step.",
+  "scripts": {
+    "format": "prettier --write \"js/**/*.js\" \"css/**/*.css\" index.html",
+    "check": "prettier --check \"js/**/*.js\" \"css/**/*.css\" index.html"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
+}

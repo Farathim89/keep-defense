@@ -1,0 +1,90 @@
+// Keep Defense: state.js
+// Run state (newState), the pointer, and the sky decorations (stars, clouds, fog).
+
+// S: the current run. K: canvas scale. bgC/castleC/vigC: prerendered layers. T: clock. uid: id counter
+let S,
+  K = 1,
+  bgC,
+  castleC,
+  vigC,
+  T = 0,
+  uid = 0;
+// Pointer: position, last x, smoothed speed and a short history for throw velocity
+const P = { x: 640, y: 300, lx: 640, vx: 0, hist: [], down: false };
+const STARS = [...Array(150)].map(() => ({
+  x: rand(W),
+  y: Math.pow(rand(), 1.5) * 390,
+  r: rand(0.5, 1.5),
+  p: rand(7),
+  s: rand(0.6, 2),
+}));
+const CLOUDS = [...Array(6)].map(() => ({
+  x: rand(-200, W),
+  y: rand(40, 270),
+  v: rand(4, 10),
+  b: [...Array(5)].map(() => ({ dx: rand(-90, 90), dy: rand(-12, 12), rx: rand(40, 95), ry: rand(10, 22) })),
+}));
+const FOG = [...Array(8)].map(() => ({ x: rand(W), y: rand(560, 650), r: rand(120, 260), v: rand(5, 14) }));
+
+// A fresh run. mode: menu | play | shop | over. q: raiders still to spawn tonight.
+// lvl: keep stage; archers/archLvl/grip/mage/spikes/oil/cata/moat and meteor/frost/mend: upgrade levels
+function newState() {
+  return {
+    mode: 'menu',
+    paused: false,
+    speed: 1,
+    gold: 0,
+    night: 0,
+    kills: 0,
+    lvl: 0,
+    hp: 150,
+    maxHp: 150,
+    archers: 0,
+    archLvl: 0,
+    grip: 0,
+    mage: 0,
+    mageT: 3,
+    endless: false,
+    bossKills: 0,
+    meteor: 0,
+    frost: 0,
+    mend: 0,
+    cd: { meteor: 0, frost: 0, mend: 0 },
+    aim: null,
+    mets: [],
+    frostFx: 0,
+    combo: {},
+    nightDmg: 0,
+    spikes: 0,
+    oil: 0,
+    cata: 0,
+    moat: 0,
+    oilT: 4,
+    cataT: 3,
+    pour: 0,
+    cataArm: 0,
+    rocks: [],
+    diff: 'normal',
+    shopTab: 'keep',
+    lastTax: 0,
+    enemies: [],
+    arrows: [],
+    parts: [],
+    texts: [],
+    bolts: [],
+    def: [],
+    fires: [],
+    q: [],
+    spawnT: 0,
+    clearT: -1,
+    held: null,
+    shake: 0,
+    hurt: 0,
+    flash: 0,
+    banner: null,
+    smT: 0,
+    thrown: 0,
+    lastBonus: 0,
+    heavyT: 0,
+  };
+}

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Keep Defense</title>
+    <meta
+      name="claude:search"
+      content="A moonlit castle defense game where stick-figure raiders march on your keep every night. Grab them with the mouse and fling them, hire archers and a mage, build spike pits, boiling oil, a catapult and a moat, and grow a wooden hut into a walled castle town. Shield bearers, ladder climbers, bats, fire archers, sappers with powder kegs, giants and three bosses (the Siege Ram, the Necromancer and the Warlord); hero spells; an upgrade tree; endless mode after night 30 with a scoreboard of best runs; achievements, lifetime stats and unlockable looks (banners, skies, stone); a medieval folk soundtrack with fanfares, a lament and night ambience; Easy, Normal and Hard modes; saved runs; dark muted night-time art in the spirit of classic flash castle defense games."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b101b'/%3E%3Ccircle cx='48' cy='16' r='7' fill='%23aab1be'/%3E%3Cpath d='M10 56V30h6v-5h5v5h6v-5h5v5h6v-5h5v5h6v26H38V44a6 6 0 0 0-12 0v12z' fill='%23596273'/%3E%3Crect x='22' y='34' width='4' height='5' fill='%23b08850'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <!--
+  Keep Defense. Open this file (or "Play Keep Defense.cmd") to play.
+  css/style.css   menus and panels
+  js/             the game, one topic per file, loaded in this order:
+                  core, textures, data, settings, music, audio, stats, state, art, scenery, figures, effects,
+                  logic, update, render, input, shop, tree, save, records, looks, menus, main
+-->
+  </head>
+  <body>
+    <div id="wrap">
+      <canvas id="c"></canvas>
+      <div id="ui">
+        <div id="tb" class="hidden">
+          <button id="bSpeed" title="Game speed (F)">Speed ×1</button>
+          <button id="bMenu" title="Pause (Esc)">Menu</button>
+        </div>
+
+        <div id="pMenu" class="panel menu">
+          <h1>
+            Keep
+            <br />
+            Defense
+          </h1>
+          <div class="orn">a siege without dawn</div>
+          <div class="stack">
+            <button class="big hidden" id="bCont">Continue</button>
+            <button class="big" id="bPlay">New Game</button>
+            <button id="bHow">How to Play</button>
+            <button id="bAch">Records</button>
+            <button id="bLook">Looks</button>
+            <button id="bSet1">Settings</button>
+            <button class="ghost hidden" id="bExit">Quit Game</button>
+          </div>
+          <p class="foot" id="best">Hold the line. Raise a hut into a castle town.</p>
+          <span class="ver" id="ver"></span>
+        </div>
+
+        <div id="pDiff" class="panel menu hidden">
+          <h2>Choose your night</h2>
+          <div class="orn">difficulty</div>
+          <div class="stack diff">
+            <button data-diff="easy">
+              <b>Easy</b>
+              <small>Weaker raiders, softer blows, 25% more gold</small>
+            </button>
+            <button data-diff="normal">
+              <b>Normal</b>
+              <small>The siege as it was meant to be</small>
+            </button>
+            <button data-diff="hard">
+              <b>Hard</b>
+              <small>Tougher, angrier and more raiders, less gold</small>
+            </button>
+          </div>
+          <p class="foot" id="diffNote"></p>
+          <button class="ghost" data-back style="width: 100%">Back</button>
+        </div>
+
+        <div
+          id="pHow"
+          class="panel menu hidden"
+          style="left: 620px; top: 40px; width: 610px; text-align: left"
+        >
+          <h2>How to Play</h2>
+          <div class="orn">the night watch</div>
+          <ul class="how">
+            <li>
+              <i>1</i>
+              <span>
+                <b>Grab and fling.</b>
+                Click a stick man, drag him up into the air and let go. The fall does the rest. Throw him into
+                his friends for extra damage.
+              </span>
+            </li>
+            <li>
+              <i>2</i>
+              <span>
+                <b>Know the horde.</b>
+                Shield bearers block arrows, so fling them. Climbers raise ladders; pluck them off before they
+                breach. Bats harass your archers. Fire archers set your walls alight: click the flames to put
+                them out. Sappers carry powder kegs: fling them back into the horde. Giants come every fifth
+                night, and bosses on nights 10, 20 and 30.
+              </span>
+            </li>
+            <li>
+              <i>3</i>
+              <span>
+                <b>Build between nights.</b>
+                Raise the keep, hire and train archers, call a mage, build spike pits, boiling oil, a catapult
+                and a moat, and learn spells: Meteor, Frost Fog and Mend Walls.
+              </span>
+            </li>
+            <li>
+              <i>4</i>
+              <span>
+                <b>Six stages.</b>
+                Hut, Cabin &amp; Palisade, Stone Keep, Walled Keep, Castle, Castle Town. Survive 30 nights to
+                break the siege, then go on in Endless Mode. Your run is saved after every night.
+              </span>
+            </li>
+          </ul>
+          <p class="foot" style="text-align: left; margin: 0 0 16px">
+            Keys: 1 2 3 spells · Esc pause · F speed · M mute
+          </p>
+          <button class="ghost" data-back>Back</button>
+        </div>
+
+        <div id="pAch" class="panel hidden" style="top: 20px; left: 190px; width: 1040px">
+          <div class="row" style="margin: 0">
+            <h2 style="margin: 0">Records</h2>
+            <div class="tabs sm" style="margin: 0">
+              <button class="tab on" data-rt="ach">Achievements</button>
+              <button class="tab" data-rt="sb">Scoreboard</button>
+            </div>
+          </div>
+          <p class="sub" id="achSub" style="margin: 6px 0 12px"></p>
+          <div id="recBody"></div>
+          <button class="ghost" data-back style="margin-top: 14px">Back</button>
+        </div>
+
+        <div id="pTree" class="panel hidden">
+          <div class="row" style="margin: 0">
+            <h2 style="margin: 0">Upgrade Tree</h2>
+            <span style="display: flex; gap: 14px; align-items: center">
+              <span class="gold" id="treeGold"></span>
+              <button class="ghost" data-back>Back</button>
+            </span>
+          </div>
+          <p class="sub" id="treeSub" style="margin: 4px 0 0"></p>
+          <div class="tree" id="tree"></div>
+        </div>
+
+        <div id="pLook" class="panel hidden">
+          <div class="row" style="margin: 0">
+            <h2 style="margin: 0">Looks</h2>
+            <button class="ghost" id="bLookBack">Back</button>
+          </div>
+          <p class="sub" style="margin: 6px 0 0">
+            Earn achievements to unlock new looks for your keep. Your choice shows on the keep at once.
+          </p>
+          <div id="looks"></div>
+        </div>
+
+        <div id="pWin" class="panel menu hidden">
+          <h2>The siege is broken</h2>
+          <div class="orn">the horde breaks</div>
+          <p class="lead" id="winTxt"></p>
+          <div class="stack">
+            <button class="big" id="bEndless">Endless Mode</button>
+            <button class="ghost" id="bWinMenu">Retire to the Main Menu</button>
+          </div>
+          <p class="foot">
+            In Endless Mode the waves never stop growing and a boss comes every fifth night. Your score keeps
+            counting.
+          </p>
+        </div>
+
+        <div id="pSet" class="panel menu hidden">
+          <h2>Settings</h2>
+          <div class="orn">sound</div>
+          <div class="set">
+            <label>
+              Master
+              <input type="range" id="vMaster" min="0" max="100" />
+              <output id="oMaster"></output>
+            </label>
+            <label>
+              Effects
+              <input type="range" id="vSfx" min="0" max="100" />
+              <output id="oSfx"></output>
+            </label>
+            <label>
+              Music
+              <input type="range" id="vMusic" min="0" max="100" />
+              <output id="oMusic"></output>
+            </label>
+          </div>
+          <div class="orn">display</div>
+          <div class="set">
+            <label>
+              Brightness
+              <input type="range" id="vBright" min="60" max="170" />
+              <output id="oBright"></output>
+            </label>
+          </div>
+          <button id="bFull" style="width: 100%; margin-bottom: 12px">Fullscreen</button>
+          <button class="ghost" data-back style="width: 100%">Back</button>
+        </div>
+
+        <div id="pPause" class="panel menu hidden">
+          <h2>Paused</h2>
+          <div class="orn" id="pauseInfo">night 1</div>
+          <div class="stack">
+            <button class="big" id="bResume">Resume</button>
+            <button id="bTree2">Upgrade Tree</button>
+            <button id="bLook2">Looks</button>
+            <button id="bSet2">Settings</button>
+            <button id="bRestart">Restart</button>
+            <button class="ghost" id="bQuit">Main Menu</button>
+          </div>
+        </div>
+
+        <div id="pShop" class="panel hidden"></div>
+
+        <div id="pOver" class="panel menu hidden">
+          <h2>The keep has fallen</h2>
+          <div class="orn">the long night ends</div>
+          <p class="lead" id="overTxt"></p>
+          <div class="stack">
+            <button class="big" id="bAgain">Rebuild</button>
+            <button class="ghost" id="bQuit2">Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/core.js"></script>
+    <script src="js/textures.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/music.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/stats.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/art.js"></script>
+    <script src="js/scenery.js"></script>
+    <script src="js/figures.js"></script>
+    <script src="js/effects.js"></script>
+    <script src="js/logic.js"></script>
+    <script src="js/update.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/input.js"></script>
+    <script src="js/shop.js"></script>
+    <script src="js/tree.js"></script>
+    <script src="js/save.js"></script>
+    <script src="js/records.js"></script>
+    <script src="js/looks.js"></script>
+    <script src="js/menus.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
