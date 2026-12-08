@@ -21,7 +21,7 @@ const RPERKS = [
   [
     3,
     ['fire', 'Fire Arrows', 'Arrows set raiders burning for a further third of their damage.'],
-    ['eagle', 'Eagle Eye', 'Arrows hit bosses and giants 60% harder.'],
+    ['eagle', 'Eagle Eye', 'Arrows hit 15% harder, and bosses and giants 80% harder.'],
   ],
   [
     6,
@@ -31,7 +31,7 @@ const RPERKS = [
   [
     9,
     ['storm', 'Arrow Storm', 'Volleys loose five arrows instead of three.'],
-    ['pin', 'Pinning Shot', 'Arrows pin walking raiders in place for a moment.'],
+    ['pin', 'Pinning Shot', 'Arrows pin walking raiders in place for a second and a half.'],
   ],
 ];
 const rHas = id => (S.rPerks || []).includes(id);
@@ -52,7 +52,7 @@ function rStats() {
 // What a ranger arrow does to the raider it hits (called from the arrow code in update.js)
 function rangerHit(a, e) {
   let d = a.dmg * (e.type === 'warlord' ? 0.5 : 1);
-  if (rHas('eagle') && (e.t.boss || e.type === 'giant')) d *= 1.6;
+  if (rHas('eagle')) d *= e.t.boss || e.type === 'giant' ? 1.8 : 1.15;
   if (rHas('keen') && rand() < 0.2) {
     d *= 3;
     text(e.x, e.y - 50 * e.s, 'Weak spot!', '#c2ad7a');
@@ -62,7 +62,7 @@ function rangerHit(a, e) {
     e.burn = 3; // seconds
     e.burnD = (a.dmg * 0.33) / 3; // damage per second
   }
-  if (!e.dead && rHas('pin') && e.state === 'walk' && e.t.mass < 50) e.pin = 0.7;
+  if (!e.dead && rHas('pin') && e.state === 'walk' && e.t.mass < 50) e.pin = 1.5;
   if (e.dead) rangerKill(e);
 }
 
@@ -83,7 +83,7 @@ function rPrio(e, wl) {
 
 function rangerKill(e) {
   ST.rKills++;
-  S.rXp += e.t.boss ? 12 : e.type === 'giant' ? 5 : e.t.mass >= 2 ? 2 : 1;
+  S.rXp += e.t.boss ? 18 : e.type === 'giant' ? 8 : e.t.mass >= 2 ? 3 : 1.5;
   while (S.rLvl < RANGER.maxLvl && S.rXp >= kNeed(S.rLvl)) {
     S.rXp -= kNeed(S.rLvl);
     S.rLvl++;

@@ -1,17 +1,18 @@
 // Keep Defense: knight.js
 // The hero knight: hired at camp, guards the ground in front of the gate. Raiders who reach the knight
 // stop and fight instead of hitting the wall. The knight steps out to strike raiders within reach of the
-// gate, levels up from kills, heals between fights, and gets back up some time after falling.
+// gate (or rides out after enemy archers when the gate is quiet), levels up from fighting, heals between fights, and gets back up some time after falling.
 // Saved per run in S: knight (0/1), kName, kLvl, kXp, kArms, kArmor, kPerks. S.kn is the figure on the field.
 // At levels 3, 6 and 9 the knight earns a perk: one of two, picked at camp in the Knight tab.
 
 const KNIGHT = {
-  hire: 220, // gold; needs a Cabin & Palisade
+  hire: 200, // gold; needs a Cabin & Palisade
   req: 1,
   arms: [180, 300, 420], // Knight's arms: +30% damage per level
   armor: [160, 280, 400], // Knight's armour: +30% health per level
   maxLvl: 10,
   downTime: 18, // seconds on the ground after falling
+  sally: 340, // how far past the post the knight rides out after enemy archers
   names: [
     'Sir Aldric',
     'Dame Elowen',
@@ -26,7 +27,7 @@ const KNIGHT = {
 const KPERKS = [
   [
     3,
-    ['wall', 'Shield Wall', 'Takes 25% less damage.'],
+    ['wall', 'Shield Wall', 'Takes 25% less damage and holds one more raider at once.'],
     ['cry', 'Battle Cry', 'Your archers draw 25% faster while the knight fights.'],
   ],
   [
@@ -36,7 +37,7 @@ const KPERKS = [
   ],
   [
     9,
-    ['stand', 'Unbreakable', 'Once a night, stands back up at half health instead of falling.'],
+    ['stand', 'Unbreakable', 'Once a night, stands back up at full health instead of falling.'],
     ['champ', 'Champion', 'Holds two more raiders at once, and strikes bosses and giants twice as hard.'],
   ],
 ];
@@ -70,8 +71,8 @@ function choosePerk(id) {
 function kStats() {
   const L = S.kLvl;
   return {
-    max: Math.round(130 * (1 + 0.14 * (L - 1)) * (1 + 0.3 * S.kArmor)),
-    dmg: 11 * (1 + 0.12 * (L - 1)) * (1 + 0.3 * S.kArms),
+    max: Math.round(150 * (1 + 0.14 * (L - 1)) * (1 + 0.3 * S.kArmor)),
+    dmg: 14 * (1 + 0.12 * (L - 1)) * (1 + 0.3 * S.kArms),
     rate: 0.9 - 0.02 * (L - 1),
     cleave: L >= 5,
   };
@@ -100,7 +101,7 @@ function knightReset() {
 }
 
 // How many raiders the knight can hold at once; the rest slip past to the wall
-const kHold = () => 2 + (S.kLvl >= 4) + (S.kLvl >= 8) + (kHas('champ') ? 2 : 0);
+const kHold = () => 2 + (S.kLvl >= 3) + (S.kLvl >= 7) + (kHas('wall') ? 1 : 0) + (kHas('champ') ? 2 : 0);
 // Does a walking raider bump into the knight and stop to fight? Sappers and rams push past; archers and
 // casters stay back anyway.
 function knightBlocks(e) {
@@ -125,7 +126,7 @@ function knightHurt(d) {
   if (k.hp <= 0 && kHas('stand') && !k.stood) {
     // Unbreakable: once a night, back on their feet
     k.stood = 1;
-    k.hp = kStats().max * 0.5;
+    k.hp = kStats().max;
     text(k.x, GY - 70, 'Unbreakable!', '#c2ad7a');
     AU.play('clank');
     return;
@@ -165,7 +166,12 @@ function knightHeal(frac) {
 function knightKill(e) {
   ST.kKills++;
   if (kHas('wind') && S.kn) S.kn.hp = Math.min(kStats().max, S.kn.hp + kStats().max * 0.06);
-  S.kXp += e.t.boss ? 12 : e.type === 'giant' ? 5 : e.t.mass >= 2 ? 2 : 1;
+  knightXp(e.t.boss ? 12 : e.type === 'giant' ? 5 : e.t.mass >= 2 ? 2 : 1);
+}
+// Experience: from kills, and from every swing that lands (the knight learns by fighting, even when
+// the archers take the kill)
+function knightXp(n) {
+  S.kXp += n;
   while (S.kLvl < KNIGHT.maxLvl && S.kXp >= kNeed(S.kLvl)) {
     S.kXp -= kNeed(S.kLvl);
     S.kLvl++;
@@ -219,6 +225,18 @@ function knightUpdate(dt) {
         tg = e;
       }
     }
+  // nobody at the gate: ride out after the enemy archers shooting at the walls
+  if (!tg && S.mode === 'play')
+    for (const e of S.enemies) {
+      if (e.dead || (e.type !== 'archer' && e.type !== 'firearch') || !['walk', 'attack'].includes(e.state))
+        continue;
+      if (e.x > post + KNIGHT.sally) continue;
+      const d = Math.abs(e.x - k.x);
+      if (d < best) {
+        best = d;
+        tg = e;
+      }
+    }
   if (!tg) {
     // back to the post, catching breath
     k.hp = Math.min(st.max, k.hp + st.max * 0.03 * dt);
@@ -235,7 +253,7 @@ function knightUpdate(dt) {
   k.fight = 1;
   k.face = tg.x >= k.x ? 1 : -1;
   if (Math.abs(tg.x - k.x) > reach) {
-    k.x = clamp(k.x + k.face * 70 * dt, post - 40, post + 110);
+    k.x = clamp(k.x + k.face * 80 * dt, post - 40, post + KNIGHT.sally);
     k.ph += dt * 9;
     k.moving = 1;
     return;
@@ -258,6 +276,7 @@ function knightUpdate(dt) {
   hits.forEach(e => {
     const big = kHas('champ') && (e.t.boss || e.type === 'giant') ? 2 : 1;
     damage(e, st.dmg * big * (e === tg || sweep ? 1 : 0.6)); // cleaving swings hit the others for 60%
+    if (e === tg && !e.dead) knightXp(2);
     if (e.dead) knightKill(e);
     else if (e.t.mass < 3 && e.state === 'walk') e.x += sweep ? 14 : 5; // knocked back a step
   });

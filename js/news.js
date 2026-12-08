@@ -5,6 +5,16 @@
 
 const NEWS = [
   {
+    v: '1.5.3',
+    items: [
+      'Hero balance pass, tested over hundreds of simulated 30-night sieges: each hero now saves your walls about as much as the others.',
+      'The knight rides out to cut down enemy archers when the gate is quiet, learns from every blow that lands (not only kills), hits harder, has more health and costs 200 gold (was 220). Holds a third raider from level 3 and a fourth from level 7.',
+      'Knight perks: Shield Wall also holds one more raider; Unbreakable gets the knight up at full health.',
+      'Ranger: more experience from kills. Eagle Eye now adds 15% to every arrow and 80% against bosses and giants; Pinning Shot holds raiders for 1.5 s.',
+      'Cleric: Smite strikes almost twice as hard; Grace heals 30% more (was 40%) and wall mending is a little gentler.',
+    ],
+  },
+  {
     v: '1.5.2',
     items: [
       "Hero cards in the top right during a night: each hero shows a portrait, their level, a bar (the knight's health, the ranger's draw, the cleric's next prayer) and a star when a perk is waiting at camp.",

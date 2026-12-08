@@ -23,7 +23,7 @@ const CPERKS = [
   [
     6,
     ['smite', 'Smite', 'Every prayer also strikes the raider nearest the wall with holy light.'],
-    ['grace', 'Grace', 'Prayers heal 40% more.'],
+    ['grace', 'Grace', 'Prayers heal 30% more.'],
   ],
   [
     9,
@@ -39,12 +39,12 @@ const cPerkDue = () =>
 // and holy damage for Smite
 function cStats() {
   const L = S.cLvl,
-    pow = (1 + 0.1 * (L - 1)) * (1 + 0.3 * S.cBless) * (S.cPerks.includes('grace') ? 1.4 : 1);
+    pow = (1 + 0.1 * (L - 1)) * (1 + 0.3 * S.cBless) * (S.cPerks.includes('grace') ? 1.3 : 1);
   return {
     knight: 0.12 * pow,
-    walls: 0.012 * pow,
+    walls: 0.0105 * pow,
     rate: 5.5 * (1 - 0.03 * (L - 1)) * (1 - 0.12 * S.cHymn) * (S.cPerks.includes('zeal') ? 0.8 : 1),
-    smite: 24 * (1 + 0.12 * (L - 1)),
+    smite: 45 * (1 + 0.12 * (L - 1)),
   };
 }
 // Where the cleric stands: in the yard just behind the wall

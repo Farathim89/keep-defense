@@ -105,7 +105,7 @@ function items(tab = S.shopTab) {
         ? {
             id: 'rinfo',
             h: `${S.rName} · level ${S.rLvl}`,
-            p: `${Math.round(st.dmg)} damage an arrow, a shot every ${st.rate.toFixed(1)} s${st.pierce > 1 ? ', piercing' : ''}${st.volley ? ', volleys' : ''}. ${S.rLvl < RANGER.maxLvl ? `${S.rXp} / ${kNeed(S.rLvl)} experience to the next level.` : 'At the height of their power.'}`,
+            p: `${Math.round(st.dmg)} damage an arrow, a shot every ${st.rate.toFixed(1)} s${st.pierce > 1 ? ', piercing' : ''}${st.volley ? ', volleys' : ''}. ${S.rLvl < RANGER.maxLvl ? `${Math.floor(S.rXp)} / ${kNeed(S.rLvl)} experience to the next level.` : 'At the height of their power.'}`,
             c: null,
           }
         : {
@@ -192,7 +192,7 @@ function items(tab = S.shopTab) {
               ? S.kPerks.map(perkName).join(', ') +
                 '.' +
                 (S.kPerks.length < 3 ? ` Another perk at level ${KPERKS[S.kPerks.length][0]}.` : '')
-              : 'Grows stronger from every kill: holds 3 raiders at once from level 4 and 4 from level 8, and cleaves through crowds from level 5. Picks a perk at levels 3, 6 and 9. Gets back up 18 s after falling, sooner if you cast Mend Walls.',
+              : 'Grows stronger from every fight: holds 3 raiders at once from level 3 and 4 from level 7, and cleaves through crowds from level 5. When the gate is quiet, rides out to cut down enemy archers. Picks a perk at levels 3, 6 and 9. Gets back up 18 s after falling, sooner if you cast Mend Walls.',
             c: null,
           },
     ];
