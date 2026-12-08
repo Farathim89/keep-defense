@@ -92,8 +92,14 @@ function newState() {
     rXp: 0,
     rBow: 0,
     rQuiver: 0,
+    rPerks: [], // perks picked at levels 3, 6 and 9
     rg: null,
     blood: 0, // is tonight a blood moon (weather.js)
+    // the harvest festival (festival.js): 0 to come, 1 now, 2 done; the merchant's wares; wares bought
+    fest: 0,
+    festOffer: [],
+    rare: {},
+    fwT: 0,
     q: [],
     spawnT: 0,
     clearT: -1,

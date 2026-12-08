@@ -54,7 +54,7 @@ function update(dt) {
       S.spawnT = Math.max(0.35, 1.7 - S.night * 0.06) * rand(0.5, 1.4);
     }
     const rate = 2.1 * Math.pow(0.9, S.archLvl) * (kHas('cry') && S.kn && S.kn.fight ? 0.8 : 1), // Battle Cry
-      dmg = 9 + 4 * S.archLvl;
+      dmg = (9 + 4 * S.archLvl) * (rareHas('glass') ? 1.25 : 1);
     for (const d of S.def) {
       d.harass = Math.max(0, (d.harass || 0) - dt);
       if (d.harass > 0) {
@@ -136,6 +136,7 @@ function update(dt) {
   S.heavyT -= dt;
   knightUpdate(dt);
   rangerUpdate(dt);
+  festUpdate(dt);
   for (const f of S.fires) {
     f.life -= dt * (wxIs('rain') ? 2.5 : 1); // rain puts fires out
 
@@ -163,6 +164,25 @@ function update(dt) {
       e.frozen -= dt;
       if (!e.dead && ['walk', 'attack', 'climb', 'fly', 'bite', 'getup', 'down'].includes(e.state)) continue;
     }
+    if (e.burn > 0 && !e.dead) {
+      // Fire Arrows: burning, faster put out in the rain
+      e.burn -= dt * (wxIs('rain') ? 2 : 1);
+      damage(e, e.burnD * dt);
+      if (e.dead) rangerKill(e);
+      if (rand() < dt * 9) {
+        const [cx, cy] = center(e);
+        part(
+          cx + rand(-5, 5),
+          cy + rand(-8, 8),
+          rand(-10, 10),
+          rand(-50, -25),
+          rand(0.3, 0.6),
+          1.5,
+          '#b9773f',
+          'ember',
+        );
+      }
+    }
     if (e.keg && e.fuse != null) {
       e.fuse -= dt;
       if (e.fuse <= 0) {
@@ -184,6 +204,10 @@ function update(dt) {
     }
     switch (e.state) {
       case 'walk': {
+        if (e.pin > 0) {
+          e.pin -= dt; // pinned by a ranger's arrow
+          break;
+        }
         let sp = e.t.spd;
         if (aura(e)) sp *= 1.3;
         if (wxIs('snow')) sp *= 0.85; // wading through snow (bats fly, so they never walk)
@@ -435,10 +459,9 @@ function update(dt) {
             // a ranger arrow: finds the gap in a shield, may pass on through
             a.hit.add(e.id);
             if (--a.pierce <= 0) a.life = 0;
-            damage(e, a.dmg * (e.type === 'warlord' ? 0.5 : 1));
             AU.play(e.type === 'warlord' ? 'clank' : 'hit');
             blood(a.x, a.y, 2);
-            if (e.dead) rangerKill(e);
+            rangerHit(a, e);
             if (a.life <= 0) break;
             continue;
           }

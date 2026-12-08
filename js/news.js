@@ -5,6 +5,16 @@
 
 const NEWS = [
   {
+    v: '1.4.0',
+    items: [
+      'The harvest festival. Once a run, after night 14, the town feasts instead of fighting: the walls are mended, fireworks light the sky, and a travelling merchant sells rare wares.',
+      'Ranger perks. At levels 3, 6 and 9 your ranger earns a perk, like Fire Arrows or Pinning Shot. Pick it at camp in the Ranger tab.',
+      'Three save slots: keep up to three sieges going at once. New Game asks which slot to use, and Save Slots on the main menu lets you continue or delete each one. Your current run is in slot 1.',
+      'An Ambience volume slider in Settings for rain, wind, thunder, crickets and torches.',
+      'Three new achievements.',
+    ],
+  },
+  {
     v: '1.3.0',
     items: [
       'A hero ranger. Hire one at camp from the Stone Keep on: the ranger shoots sappers, climbers and enemy archers first, and their arrows find the gaps in shields.',
@@ -61,7 +71,7 @@ function showNews(since) {
 // At start-up: show the note once after an update, then remember this version.
 function checkNews() {
   const seen = store.get('seen', null),
-    played = store.get('best', 0) || store.get('run', null) || ST.games; // played before this note existed
+    played = store.get('best', 0) || slotRun(1) || ST.games; // played before this note existed
   store.set('seen', VERSION);
   if (seen) {
     if (cmpVer(VERSION, seen) > 0) showNews(seen);

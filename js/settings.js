@@ -1,8 +1,8 @@
 // Keep Defense: settings.js
 // Player settings (volumes, brightness, chosen looks), the look() lookup and the settings sliders.
 
-// Volumes (0-1), screen brightness (0.6-1.7) and chosen looks, saved under keepdef.set
-const SET = Object.assign({ master: 0.8, sfx: 0.8, music: 0.5, bright: 1 }, store.get('set', {}));
+// Volumes (0-1: master, effects, music, ambience), screen brightness (0.6-1.7) and chosen looks, saved under keepdef.set
+const SET = Object.assign({ master: 0.8, sfx: 0.8, music: 0.5, amb: 0.7, bright: 1 }, store.get('set', {}));
 SET.look = Object.assign({ ban: 'crimson', sky: 'moon', stone: 'grey' }, SET.look || {});
 // The chosen look of a group, or the default if it is not unlocked
 const look = gr => {
@@ -15,6 +15,7 @@ const SL = [
   ['vMaster', 'oMaster', 'master'],
   ['vSfx', 'oSfx', 'sfx'],
   ['vMusic', 'oMusic', 'music'],
+  ['vAmb', 'oAmb', 'amb'], // weather, crickets, torches
   ['vBright', 'oBright', 'bright'],
 ];
 // Brightness brightens the whole game picture (not the menus) with a CSS filter. Even at 100% the picture

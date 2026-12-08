@@ -394,6 +394,7 @@ function render() {
   for (const e of S.enemies) if (e.state === 'corpse') drawEnemy(g, e);
   drawKnight(g);
   drawRanger(g);
+  drawFest(g);
   for (const e of S.enemies) if (e.state !== 'corpse' && e !== S.held) drawEnemy(g, e);
   if (S.moat) {
     const x = wl + 7;
@@ -504,6 +505,19 @@ function render() {
     } else if (p.kind === 'chip') {
       g.fillStyle = `rgba(${p.col},${l.toFixed(2)})`;
       g.fillRect(p.x, p.y, p.size, p.size);
+    } else if (p.kind === 'fw') {
+      // a firework spark: a glowing streak along its flight
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = Math.min(1, l * 1.6);
+      g.strokeStyle = p.col;
+      g.lineWidth = p.size;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(p.x - p.vx * 0.06, p.y - p.vy * 0.06);
+      g.lineTo(p.x, p.y);
+      g.stroke();
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = 'source-over';
     } else {
       g.globalAlpha = Math.min(1, l * 2);
       g.fillStyle = p.col;
@@ -607,7 +621,12 @@ function hud(g) {
     g.textAlign = 'center';
     g.font = '700 24px Cinzel, Georgia, serif';
     g.fillStyle = '#bdb5a3';
-    const wn = S.blood ? 'Blood Moon' : (WEATHER[S.weather] || WEATHER.clear).name;
+    const wn =
+      S.fest === 1 && S.mode === 'shop'
+        ? 'Harvest Festival'
+        : S.blood
+          ? 'Blood Moon'
+          : (WEATHER[S.weather] || WEATHER.clear).name;
     g.fillText((S.endless ? 'Endless · ' : '') + 'Night ' + S.night + (wn ? ' · ' + wn : ''), W / 2, 42);
     if (S.mode === 'play') {
       const left = S.q.length + S.enemies.filter(e => !e.dead).length;

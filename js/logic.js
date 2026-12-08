@@ -59,7 +59,7 @@ function hurtCastle(d, quiet) {
   S.hp -= d;
   S.nightDmg += d;
   if (quiet) {
-    if (S.hp <= 0) gameOver();
+    if (S.hp <= 0) keepFalls();
     return;
   }
   S.hurt = Math.min(0.5, S.hurt + 0.12);
@@ -78,7 +78,7 @@ function hurtCastle(d, quiet) {
       'chip',
       900,
     );
-  if (S.hp <= 0) gameOver();
+  if (S.hp <= 0) keepFalls();
 }
 function spawn(type) {
   const t = TYPES[type],
@@ -362,7 +362,7 @@ function startNight() {
 }
 function endNight() {
   const tax = LV[S.lvl].tax,
-    bonus = Math.round((15 + 5 * S.night) * DIFF[S.diff].gold) + tax;
+    bonus = Math.round((15 + 5 * S.night) * DIFF[S.diff].gold) + tax + (rareHas('ledger') ? 25 : 0);
   S.gold += bonus;
   S.lastBonus = bonus;
   S.lastTax = tax;
@@ -389,7 +389,8 @@ function endNight() {
   S.fires = [];
   S.aim = null;
   saveRun();
-  AU.jingle(S.night === 30 && !S.endless ? 'victory' : 'dawn', S.night === 30);
+  const fest = festDue() && !(S.night === 30 && !S.endless); // the harvest festival instead of camp tonight
+  AU.jingle(S.night === 30 || fest ? 'victory' : 'dawn', S.night === 30);
   if (S.night === 30 && !S.endless) {
     unlock('n30');
     $('winTxt').textContent =
@@ -397,6 +398,7 @@ function endNight() {
     show('pWin');
     return;
   }
+  if (fest) return startFest();
   renderShop();
   show('pShop');
 }
@@ -470,7 +472,7 @@ function cast() {
   AU.play('zap');
   return true;
 }
-const spellCd = id => SP[id].cd * (1 - 0.12 * (S[id] - 1));
+const spellCd = id => SP[id].cd * (1 - 0.12 * (S[id] - 1)) * (rareHas('drums') ? 0.8 : 1);
 function trySpell(id) {
   if (S.mode !== 'play' || S.paused || !S[id]) return;
   if (S.cd[id] > 0) {

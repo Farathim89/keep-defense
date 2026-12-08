@@ -14,6 +14,8 @@ const PANELS = [
   'pWin',
   'pLook',
   'pNews',
+  'pFest',
+  'pSlots',
 ];
 let backTo = 'pMenu';
 function show(id) {
@@ -46,16 +48,72 @@ function toMenu() {
 }
 function updBest() {
   const b = store.get('best', 0),
-    run = store.get('run', null);
+    run = slotRun(SLOT);
   $('best').textContent = b
     ? `Best: ${b} night${b === 1 ? '' : 's'} survived`
     : 'Hold the line. Raise a hut into a castle town.';
   $('bCont').classList.toggle('hidden', !run);
   $('bPlay').classList.toggle('ghost', !!run);
   if (run) $('bCont').textContent = `Continue · Night ${run.night + 1}`;
+}
+// The slot a new game will save to: picked on the difficulty screen
+let pickSlot = 1;
+function renderSlotPick() {
+  $('slotPick').innerHTML = Array.from(
+    { length: SLOTS },
+    (_, i) =>
+      `<button class="tab${pickSlot === i + 1 ? ' on' : ''}" data-ps="${i + 1}">Slot ${i + 1}${slotRun(i + 1) ? '' : ' · empty'}</button>`,
+  ).join('');
+  $('slotPick')
+    .querySelectorAll('[data-ps]')
+    .forEach(
+      b =>
+        (b.onclick = () => {
+          pickSlot = +b.dataset.ps;
+          renderSlotPick();
+        }),
+    );
+  const run = slotRun(pickSlot);
   $('diffNote').textContent = run
-    ? `Your saved run (night ${run.night}, ${LV[run.lvl]?.name || ''}) is replaced once you survive a night.`
+    ? `Slot ${pickSlot} holds a run (night ${run.night}, ${LV[run.lvl]?.name || ''}). It is replaced once you survive a night.`
     : '';
+}
+function openNew(slot) {
+  AU.init();
+  backTo = 'pMenu';
+  // the slot asked for, else the last one used if it is free, else the first free one, else the last used
+  const free = [...Array(SLOTS)].map((_, i) => i + 1).filter(n => !slotRun(n));
+  pickSlot = slot || (free.includes(SLOT) ? SLOT : free[0] || SLOT);
+  renderSlotPick();
+  show('pDiff');
+}
+// The save slots screen: continue or delete each saved run (delete asks twice)
+function renderSlots() {
+  $('slotList').innerHTML = Array.from({ length: SLOTS }, (_, i) => {
+    const n = i + 1,
+      run = slotRun(n);
+    return `<div class="slot${run ? '' : ' empty'}"><div><b>Slot ${n}${n === SLOT && run ? ' · last played' : ''}</b><small>${run ? slotLine(run) : 'Empty'}</small></div><span>${
+      run
+        ? `<button data-load="${n}">Continue</button><button class="ghost" data-del="${n}">Delete</button>`
+        : `<button data-new="${n}">New game</button>`
+    }</span></div>`;
+  }).join('');
+  const el = $('slotList');
+  el.querySelectorAll('[data-load]').forEach(b => (b.onclick = () => continueRun(+b.dataset.load)));
+  el.querySelectorAll('[data-new]').forEach(b => (b.onclick = () => openNew(+b.dataset.new)));
+  el.querySelectorAll('[data-del]').forEach(
+    b =>
+      (b.onclick = () => {
+        if (b.dataset.sure) {
+          clearRun(+b.dataset.del);
+          renderSlots();
+          updBest();
+        } else {
+          b.dataset.sure = 1;
+          b.textContent = 'Delete for good?';
+        }
+      }),
+  );
 }
 function newGame(diff) {
   ST.games++;
@@ -66,17 +124,18 @@ function newGame(diff) {
   buildDef();
   startNight();
 }
-$('bPlay').onclick = () => {
-  AU.init();
+$('bPlay').onclick = () => openNew();
+$('bCont').onclick = () => continueRun();
+$('bSlots').onclick = () => {
   backTo = 'pMenu';
-  updBest();
-  show('pDiff');
+  renderSlots();
+  show('pSlots');
 };
-$('bCont').onclick = continueRun;
 document.querySelectorAll('[data-diff]').forEach(
   b =>
     (b.onclick = () => {
       AU.init();
+      SLOT = pickSlot; // the new run saves to the slot picked
       newGame(b.dataset.diff);
     }),
 );

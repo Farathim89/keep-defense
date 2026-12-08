@@ -1,5 +1,24 @@
 // Keep Defense: save.js
-// Scores and the scoreboard, saving, clearing and continuing a run.
+// Scores and the scoreboard, saving, clearing and continuing a run, and the three save slots.
+
+// Runs are saved in slots keepdef.run1 to run3. SLOT is the slot the current run saves to; the last slot
+// used is remembered, so Continue picks up where you left off. A save from before slots moves to slot 1.
+const SLOTS = 3;
+let SLOT = clamp(store.get('slot', 1) | 0, 1, SLOTS);
+(function moveOldSave() {
+  const old = store.get('run', null);
+  if (!old) return;
+  if (!store.get('run1', null)) store.set('run1', old);
+  try {
+    localStorage.removeItem('keepdef.run');
+  } catch (e) {}
+})();
+const slotRun = n => store.get('run' + n, null);
+// One line about a saved run, for the menus
+function slotLine(run) {
+  const when = run.saved ? new Date(run.saved).toLocaleDateString() : '';
+  return `Night ${run.night} survived · ${LV[run.lvl]?.name || ''} · ${(DIFF[run.diff] || DIFF.normal).name}${run.endless ? ' · Endless' : ''}${when ? ' · ' + when : ''}`;
+}
 
 function runScore() {
   const n = S.mode === 'over' ? S.night - 1 : S.night;
@@ -26,18 +45,21 @@ function recordScore(victory) {
   return top.indexOf(e) + 1;
 }
 function saveRun() {
-  const o = {};
+  const o = { saved: Date.now() };
   for (const k of KEEP) o[k] = S[k];
-  store.set('run', o);
+  store.set('run' + SLOT, o);
+  store.set('slot', SLOT);
 }
-function clearRun() {
+function clearRun(n = SLOT) {
   try {
-    localStorage.removeItem('keepdef.run');
+    localStorage.removeItem('keepdef.run' + n);
   } catch (e) {}
 }
-function continueRun() {
-  const run = store.get('run', null);
+function continueRun(n = SLOT) {
+  const run = slotRun(n);
   if (!run) return;
+  SLOT = n;
+  store.set('slot', n);
   AU.init();
   S = newState();
   for (const k of KEEP) if (run[k] !== undefined) S[k] = run[k];
@@ -48,6 +70,7 @@ function continueRun() {
   buildDef();
   knightReset();
   rangerReset();
+  if (S.fest === 1) return openFest(); // left during the harvest festival
   renderShop();
   show('pShop');
 }

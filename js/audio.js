@@ -32,6 +32,7 @@ const AU = {
     this.m.gain.setTargetAtTime(SET.master, t, 0.05);
     this.fx.gain.setTargetAtTime(SET.sfx, t, 0.05);
     this.mu.gain.setTargetAtTime(SET.music * 0.7, t, 0.05);
+    this.am.gain.setTargetAtTime(SET.amb, t, 0.05);
   },
   // Builds the mixer: master -> gentle compressor -> speakers; music and effects buses, the hall reverb,
   // one bus per instrument (stereo place, tone shaping, how much hall) and the drone.
@@ -51,6 +52,8 @@ const AU = {
     this.fx.connect(this.m);
     this.mu = a.createGain();
     this.mu.connect(this.m);
+    this.am = a.createGain(); // ambience: weather beds, thunder, crickets, torch crackle
+    this.am.connect(this.m);
     const n = a.sampleRate * 2;
     this.nb = a.createBuffer(1, n, a.sampleRate);
     const d = this.nb.getChannelData(0);
@@ -411,7 +414,7 @@ const AU = {
     this.hold = at + J.rest;
   },
   amb(dt, calm, torches, fires) {
-    if (!this.a || this.a.state !== 'running' || SET.master <= 0 || SET.sfx <= 0) return;
+    if (!this.a || this.a.state !== 'running' || SET.master <= 0 || SET.amb <= 0) return;
     const t = this.a.currentTime;
     if (t >= (this.ct || 0)) {
       const hushed = (WX.k === 'rain' || WX.k === 'snow') && WX.a > 0.3; // crickets keep quiet in rain and snow
@@ -436,7 +439,7 @@ const AU = {
       g.gain.linearRampToValueAtTime(0.006, s + 0.01);
       g.gain.linearRampToValueAtTime(0, s + 0.034);
       o.connect(g);
-      g.connect(this.fx);
+      g.connect(this.am);
       o.start(s);
       o.stop(s + 0.05);
     }
@@ -454,7 +457,7 @@ const AU = {
     g.gain.exponentialRampToValueAtTime(0.0005, t + rand(0.012, 0.035));
     s.connect(f);
     f.connect(g);
-    g.connect(this.fx);
+    g.connect(this.am);
     s.start(t, rand(1.5));
     s.stop(t + 0.05);
   },
@@ -845,7 +848,7 @@ const AU = {
     g.gain.linearRampToValueAtTime(0, t + 3.8);
     s.connect(lp);
     lp.connect(g);
-    g.connect(this.fx);
+    g.connect(this.am);
     s.start(t, Math.random() * 2);
     s.stop(t + 4);
   },
@@ -938,7 +941,7 @@ const AU = {
         }
         g.gain.value = 0;
         node.connect(g);
-        g.connect(this.fx);
+        g.connect(this.am);
         s.start(0, Math.random() * 5);
         return g;
       };

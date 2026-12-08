@@ -3,7 +3,8 @@
 // matter most first: sappers with kegs, then climbers on their ladders, then enemy archers, then the rest.
 // Safe up on the wall, so the ranger never falls. Levels up from kills; arrows pierce from level 5 and
 // every third shot is a volley of three from level 8.
-// Saved per run in S: ranger (0/1), rName, rLvl, rXp, rBow, rQuiver. S.rg is the figure on the wall.
+// Saved per run in S: ranger (0/1), rName, rLvl, rXp, rBow, rQuiver, rPerks. S.rg is the figure on the wall.
+// At levels 3, 6 and 9 the ranger earns a perk: one of two, picked at camp in the Ranger tab.
 
 const RANGER = {
   hire: 260, // gold; needs a Stone Keep
@@ -15,15 +16,54 @@ const RANGER = {
 };
 // Where the ranger stands on each keep stage [x, y] (feet); stages before the Stone Keep have no spot
 const RPOST = [null, null, [246, 518], [288, 500], [335, 430], [420, 410]];
+// Perks, in pairs: [level, [id, name, description], [id, name, description]]
+const RPERKS = [
+  [
+    3,
+    ['fire', 'Fire Arrows', 'Arrows set raiders burning for a further third of their damage.'],
+    ['eagle', 'Eagle Eye', 'Arrows hit bosses and giants 60% harder.'],
+  ],
+  [
+    6,
+    ['swift', 'Swift Hands', 'Draws 20% faster.'],
+    ['keen', 'Keen Sight', 'One arrow in five strikes a weak spot for triple damage.'],
+  ],
+  [
+    9,
+    ['storm', 'Arrow Storm', 'Volleys loose five arrows instead of three.'],
+    ['pin', 'Pinning Shot', 'Arrows pin walking raiders in place for a moment.'],
+  ],
+];
+const rHas = id => (S.rPerks || []).includes(id);
+// The perk pair waiting to be picked, if any
+const rPerkDue = () =>
+  S.ranger ? RPERKS.find(([L], i) => S.rLvl >= L && (S.rPerks || []).length <= i) : null;
+
 // Damage per arrow, seconds between shots, how many raiders an arrow passes through, volley every 3rd shot
 function rStats() {
   const L = S.rLvl;
   return {
     dmg: 20 * (1 + 0.12 * (L - 1)) * (1 + 0.3 * S.rBow),
-    rate: 1.7 * (1 - 0.03 * (L - 1)) * (1 - 0.12 * S.rQuiver),
+    rate: 1.7 * (1 - 0.03 * (L - 1)) * (1 - 0.12 * S.rQuiver) * (rHas('swift') ? 0.8 : 1),
     pierce: L >= 5 ? 2 : 1,
-    volley: L >= 8,
+    volley: L >= 8 ? (rHas('storm') ? 5 : 3) : 0,
   };
+}
+// What a ranger arrow does to the raider it hits (called from the arrow code in update.js)
+function rangerHit(a, e) {
+  let d = a.dmg * (e.type === 'warlord' ? 0.5 : 1);
+  if (rHas('eagle') && (e.t.boss || e.type === 'giant')) d *= 1.6;
+  if (rHas('keen') && rand() < 0.2) {
+    d *= 3;
+    text(e.x, e.y - 50 * e.s, 'Weak spot!', '#c2ad7a');
+  }
+  damage(e, d);
+  if (!e.dead && rHas('fire') && e.type !== 'bat') {
+    e.burn = 3; // seconds
+    e.burnD = (a.dmg * 0.33) / 3; // damage per second
+  }
+  if (!e.dead && rHas('pin') && e.state === 'walk' && e.t.mass < 50) e.pin = 0.7;
+  if (e.dead) rangerKill(e);
 }
 
 function rangerReset() {
@@ -47,7 +87,11 @@ function rangerKill(e) {
   while (S.rLvl < RANGER.maxLvl && S.rXp >= kNeed(S.rLvl)) {
     S.rXp -= kNeed(S.rLvl);
     S.rLvl++;
-    if (S.rg) text(S.rg.x, S.rg.y - 70, 'Level ' + S.rLvl + '!', '#9fb08a');
+    if (S.rg) {
+      text(S.rg.x, S.rg.y - 70, 'Level ' + S.rLvl + '!', '#9fb08a');
+      if (RPERKS.some(p => p[0] === S.rLvl))
+        text(S.rg.x, S.rg.y - 88, 'Perk ready: choose at camp', '#a89a6a');
+    }
     AU.play('ach');
   }
   if (S.rLvl >= RANGER.maxLvl) S.rXp = 0;
@@ -101,7 +145,7 @@ function rangerUpdate(dt) {
     return;
   }
   r.shots++;
-  const n = st.volley && r.shots % 3 === 0 ? 3 : 1;
+  const n = st.volley && r.shots % 3 === 0 ? st.volley : 1;
   for (let i = 0; i < n; i++) rangerShoot(r, tg[Math.min(i, tg.length - 1)], st.dmg, st.pierce);
   r.cd = st.rate * rand(0.92, 1.08);
   r.k = 0;

@@ -603,8 +603,63 @@ input[type='range']::-moz-range-thumb {
 #pShop .card p {
   font-size: 14.5px;
 }
-#pShop .row {
+#pShop .row,
+#pFest .row {
   margin-top: 14px;
+}
+/* save slots */
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid #222938;
+  border-radius: 5px;
+  background: #111621;
+}
+.slot.empty {
+  opacity: 0.7;
+}
+.slot b {
+  display: block;
+  font:
+    700 15px Cinzel,
+    Georgia,
+    serif;
+  color: #c9bfa6;
+}
+.slot small {
+  color: var(--dim);
+  font-size: 13.5px;
+}
+.slot span {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.slot button {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+.slotpick {
+  justify-content: center;
+}
+/* the travelling merchant's wares, one per row */
+.grid.fest {
+  grid-template-columns: 1fr;
+  margin-top: 14px;
+}
+.card .done {
+  color: var(--gold);
+  font-size: 14px;
 }
 .tabs {
   display: flex;

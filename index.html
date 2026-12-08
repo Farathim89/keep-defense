@@ -23,7 +23,7 @@
   css/style.css   menus and panels
   js/             the game, one topic per file, loaded in this order:
                   core, textures, data, settings, music, audio, stats, state, art, scenery, weather, figures, knight, ranger, effects,
-                  logic, update, render, input, shop, tree, save, records, looks, menus, news, main
+                  logic, update, render, input, shop, tree, festival, save, records, looks, menus, news, main
 -->
   </head>
   <body>
@@ -45,6 +45,7 @@
           <div class="stack">
             <button class="big hidden" id="bCont">Continue</button>
             <button class="big" id="bPlay">New Game</button>
+            <button id="bSlots">Save Slots</button>
             <button id="bHow">How to Play</button>
             <button id="bAch">Records</button>
             <button id="bLook">Looks</button>
@@ -53,6 +54,13 @@
           </div>
           <p class="foot" id="best">Hold the line. Raise a hut into a castle town.</p>
           <button class="ver" id="ver" title="What's new"></button>
+        </div>
+
+        <div id="pSlots" class="panel menu hidden">
+          <h2>Save Slots</h2>
+          <div class="orn">three sieges at once</div>
+          <div id="slotList" class="slots"></div>
+          <button class="ghost" data-back style="width: 100%">Back</button>
         </div>
 
         <div id="pDiff" class="panel menu hidden">
@@ -72,6 +80,8 @@
               <small>Tougher, angrier and more raiders, less gold</small>
             </button>
           </div>
+          <div class="orn">save slot</div>
+          <div class="tabs slotpick" id="slotPick"></div>
           <p class="foot" id="diffNote"></p>
           <button class="ghost" data-back style="width: 100%">Back</button>
         </div>
@@ -201,6 +211,11 @@
               <input type="range" id="vMusic" min="0" max="100" />
               <output id="oMusic"></output>
             </label>
+            <label title="Rain, wind, thunder, crickets and torches">
+              Ambience
+              <input type="range" id="vAmb" min="0" max="100" />
+              <output id="oAmb"></output>
+            </label>
           </div>
           <div class="orn">display</div>
           <div class="set">
@@ -228,6 +243,19 @@
         </div>
 
         <div id="pShop" class="panel hidden"></div>
+
+        <div id="pFest" class="panel hidden">
+          <h2>Harvest Festival</h2>
+          <p class="sub">
+            The fields are in and the town feasts. No raiders come tonight. The townsfolk mend your walls
+            between dances, and a travelling merchant spreads out rare wares.
+          </p>
+          <div class="grid fest" id="festBody"></div>
+          <div class="row">
+            <span class="gold" id="festGold"></span>
+            <button class="big" id="bFestGo">To camp</button>
+          </div>
+        </div>
 
         <div id="pOver" class="panel menu hidden">
           <h2>The keep has fallen</h2>
@@ -262,6 +290,7 @@
     <script src="js/input.js"></script>
     <script src="js/shop.js"></script>
     <script src="js/tree.js"></script>
+    <script src="js/festival.js"></script>
     <script src="js/save.js"></script>
     <script src="js/records.js"></script>
     <script src="js/looks.js"></script>

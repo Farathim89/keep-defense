@@ -44,17 +44,24 @@ const kHas = id => (S.kPerks || []).includes(id);
 // The perk pair waiting to be picked, if any (the knight reached its level and has not chosen yet)
 const kPerkDue = () =>
   S.knight ? KPERKS.find(([L], i) => S.kLvl >= L && (S.kPerks || []).length <= i) : null;
-function kPerkName(id) {
-  for (const [, a, b] of KPERKS) for (const p of [a, b]) if (p[0] === id) return p[1];
+// The name of any hero's perk (knight or ranger, see RPERKS in ranger.js)
+function perkName(id) {
+  for (const [, a, b] of [...KPERKS, ...RPERKS]) for (const p of [a, b]) if (p[0] === id) return p[1];
   return id;
 }
+// Picks a perk for whichever hero has it waiting
 function choosePerk(id) {
-  const due = kPerkDue();
-  if (!due || (due[1][0] !== id && due[2][0] !== id)) return;
-  S.kPerks = [...(S.kPerks || []), id];
-  AU.play('ach');
-  checkAch();
-  saveRun();
+  for (const [due, key] of [
+    [kPerkDue(), 'kPerks'],
+    [rPerkDue(), 'rPerks'],
+  ])
+    if (due && (due[1][0] === id || due[2][0] === id)) {
+      S[key] = [...(S[key] || []), id];
+      AU.play('ach');
+      checkAch();
+      saveRun();
+      return;
+    }
 }
 
 // Health, damage per swing, seconds between swings, and whether swings cleave (level 5+)

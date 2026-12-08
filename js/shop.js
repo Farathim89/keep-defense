@@ -75,12 +75,24 @@ function items(tab = S.shopTab) {
         4,
         'A deeper quiver: draws 12% quicker per level.',
       ),
-      {
-        id: 'rabout',
-        h: 'How a ranger fights',
-        p: 'Safe up on the wall. Their arrows find the gaps in shields. Grows stronger from every kill: arrows pierce a second raider from level 5, and every third shot is a volley of three from level 8.',
-        c: null,
-      },
+      rPerkDue()
+        ? (([L, a, b]) => ({
+            id: 'rperk',
+            h: `Choose a perk · level ${L}`,
+            p: `<b>${a[1]}:</b> ${a[2]}<br><b>${b[1]}:</b> ${b[2]}`,
+            c: null,
+            opts: [a, b],
+          }))(rPerkDue())
+        : {
+            id: 'rabout',
+            h: S.rPerks.length ? 'Perks' : 'How a ranger fights',
+            p: S.rPerks.length
+              ? S.rPerks.map(perkName).join(', ') +
+                '.' +
+                (S.rPerks.length < 3 ? ` Another perk at level ${RPERKS[S.rPerks.length][0]}.` : '')
+              : 'Safe up on the wall. Their arrows find the gaps in shields. Grows stronger from every kill: arrows pierce a second raider from level 5, and every third shot is a volley from level 8. Picks a perk at levels 3, 6 and 9.',
+            c: null,
+          },
     ];
   }
   if (tab === 'knight') {
@@ -126,7 +138,7 @@ function items(tab = S.shopTab) {
             id: 'kabout',
             h: S.kPerks.length ? 'Perks' : 'How a knight fights',
             p: S.kPerks.length
-              ? S.kPerks.map(kPerkName).join(', ') +
+              ? S.kPerks.map(perkName).join(', ') +
                 '.' +
                 (S.kPerks.length < 3 ? ` Another perk at level ${KPERKS[S.kPerks.length][0]}.` : '')
               : 'Grows stronger from every kill: holds 3 raiders at once from level 4 and 4 from level 8, and cleaves through crowds from level 5. Picks a perk at levels 3, 6 and 9. Gets back up 18 s after falling, sooner if you cast Mend Walls.',
@@ -225,7 +237,7 @@ function renderShop() {
   const el = $('pShop'),
     tab = (id, l) => `<button class="tab${S.shopTab === id ? ' on' : ''}" data-tab="${id}">${l}</button>`;
   el.innerHTML = `<h2>Night ${S.night} survived</h2><p class="sub">The raiders fall back to the hills. You earn ${S.lastBonus} gold for holding${S.lastTax ? ` (${S.lastTax} of it town tax)` : ''}. ${S.kills} slain so far · ${DIFF[S.diff].name} · progress saved.</p>
- <div class="tabs">${tab('keep', 'Keep & Garrison')}${tab('def', 'Defences')}${tab('spell', 'Spells')}${tab('knight', 'Knight' + (kPerkDue() ? ' ★' : ''))}${tab('ranger', 'Ranger')}</div>
+ <div class="tabs">${tab('keep', 'Keep & Garrison')}${tab('def', 'Defences')}${tab('spell', 'Spells')}${tab('knight', 'Knight' + (kPerkDue() ? ' ★' : ''))}${tab('ranger', 'Ranger' + (rPerkDue() ? ' ★' : ''))}</div>
  <div class="grid">${items()
    .map(
      it =>
@@ -269,7 +281,7 @@ function buy(id) {
   AU.play('buy');
   if (id === 'keep') {
     S.lvl++;
-    S.maxHp = LV[S.lvl].hp;
+    S.maxHp = hpFor(S.lvl);
     S.hp = S.maxHp;
     castleC = drawCastle();
     buildDef();
