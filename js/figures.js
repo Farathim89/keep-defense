@@ -80,6 +80,15 @@ function pose(kind, ph, k, t) {
         A2 = [1.45 + Math.sin(t * 5) * 0.35, 0.2];
       }
       break;
+    // dawn: arms up, waving the bow or sword
+    case 'cheer': {
+      const w = Math.sin(t * 9) * 0.25;
+      A1 = [PI - 0.35 + w, 0.15];
+      A2 = [PI + 0.55 - w, -0.2];
+      L1 = [0.2, 0];
+      L2 = [-0.2, 0];
+      break;
+    }
     case 'warm':
       A1 = [1.75 + Math.sin(t * 0.9) * 0.05, -0.2];
       A2 = [1.6, -0.1];
@@ -114,6 +123,17 @@ function fig(g, x, y, s, ang, face, col, kind, o = {}) {
     g.lineTo(9, 23);
     g.lineTo(sx + 2, sy);
     g.fill();
+    if (o.trim) {
+      // gold trim on the robe (the cleric's Blessed oils, level 2)
+      g.strokeStyle = '#a8925a';
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.moveTo(-9, 22.3);
+      g.lineTo(9, 22.3);
+      g.moveTo(sx, sy + 1);
+      g.lineTo(0, 22.3);
+      g.stroke();
+    }
   }
   if (o.flag) {
     const w = Math.sin((o.t || 0) * 4);
@@ -160,8 +180,7 @@ function fig(g, x, y, s, ang, face, col, kind, o = {}) {
     g.rotate(0.35);
     g.fillRect(-2, 0, 4, 13);
     g.fillStyle = '#8d8678';
-    g.fillRect(-1.5, -3, 1, 3);
-    g.fillRect(0.5, -4, 1, 4);
+    for (let i = 0; i < (o.arrows || 2); i++) g.fillRect(-2 + i * 1.1, -3 - (i % 2), 1, 3 + (i % 2));
     g.restore();
   }
   g.strokeStyle = col;
@@ -197,6 +216,27 @@ function fig(g, x, y, s, ang, face, col, kind, o = {}) {
   const h1 = arm(p.A1),
     h2 = arm(p.A2);
   g.stroke();
+  if (o.armour >= 1) {
+    // a pauldron on the shoulder (Knight's armour)
+    g.fillStyle = '#6d7380';
+    g.beginPath();
+    g.ellipse(sx, sy + 1.5, 4.6, 3, 0, PI, 0);
+    g.fill();
+  }
+  if (o.book) {
+    // the cleric's hymnal in the other hand, glowing at level 3
+    if (o.bookGlow) {
+      const bg = g.createRadialGradient(h2[0], h2[1], 0, h2[0], h2[1], 10);
+      bg.addColorStop(0, 'rgba(230,210,150,.4)');
+      bg.addColorStop(1, 'rgba(230,210,150,0)');
+      g.fillStyle = bg;
+      g.fillRect(h2[0] - 10, h2[1] - 10, 20, 20);
+    }
+    g.fillStyle = '#4a3020';
+    g.fillRect(h2[0] - 3, h2[1] - 2.5, 6, 5);
+    g.fillStyle = '#d9cfb2';
+    g.fillRect(h2[0] - 2.4, h2[1] - 2, 4.8, 1.2);
+  }
   g.beginPath();
   g.arc(hx, -19.5, 5.6, 0, 7);
   g.fill();
@@ -204,12 +244,26 @@ function fig(g, x, y, s, ang, face, col, kind, o = {}) {
     dx = Math.sin(h1[2]),
     dy = Math.cos(h1[2]);
   if (w === 'sword' || w === 'dagger') {
-    const L = w === 'sword' ? 14 : 7;
+    // o.blade (Knight's arms): a longer blade per level, a gilded guard from 2, a gleaming edge at 3
+    const L = w === 'sword' ? 14 + 2 * (o.blade || 0) : 7,
+      tx = h1[0] + dx * L,
+      ty = h1[1] + dy * L;
+    if (o.blade >= 3) {
+      g.strokeStyle = 'rgba(200,214,235,.35)';
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(h1[0], h1[1]);
+      g.lineTo(tx, ty);
+      g.stroke();
+    }
     g.strokeStyle = '#757c88';
     g.lineWidth = 1.8;
     g.beginPath();
     g.moveTo(h1[0], h1[1]);
-    g.lineTo(h1[0] + dx * L, h1[1] + dy * L);
+    g.lineTo(tx, ty);
+    g.stroke();
+    g.strokeStyle = o.blade >= 2 ? '#b79a55' : '#757c88';
+    g.beginPath();
     g.moveTo(h1[0] + dx * 2 - dy * 3, h1[1] + dy * 2 + dx * 3);
     g.lineTo(h1[0] + dx * 2 + dy * 3, h1[1] + dy * 2 - dx * 3);
     g.stroke();
@@ -225,17 +279,23 @@ function fig(g, x, y, s, ang, face, col, kind, o = {}) {
     g.arc(h1[0] + dx * 15, h1[1] + dy * 15, 3.2, 0, 7);
     g.fill();
   } else if (w === 'bow') {
-    g.strokeStyle = '#5c5146';
+    // o.bowR / o.bowCol / o.bowTips: the ranger's bow, bigger and darker with each level
+    g.strokeStyle = o.bowCol || '#5c5146';
     g.lineWidth = 1.6;
     if (kind === 'shoot') {
       const cx = h1[0] - 5,
         cy = h1[1],
-        r = 12,
+        r = o.bowR || 12,
         e1 = [cx + r * Math.cos(-1.15), cy + r * Math.sin(-1.15)],
         e2 = [cx + r * Math.cos(1.15), cy + r * Math.sin(1.15)];
       g.beginPath();
       g.arc(cx, cy, r, -1.15, 1.15);
       g.stroke();
+      if (o.bowTips) {
+        g.fillStyle = '#b79a55';
+        g.fillRect(e1[0] - 1, e1[1] - 1, 2, 2);
+        g.fillRect(e2[0] - 1, e2[1] - 1, 2, 2);
+      }
       g.strokeStyle = 'rgba(170,170,170,.5)';
       g.lineWidth = 0.8;
       g.beginPath();
@@ -253,19 +313,21 @@ function fig(g, x, y, s, ang, face, col, kind, o = {}) {
       }
     } else {
       g.beginPath();
-      g.arc(h1[0] - 4, h1[1], 9, -1.2, 1.2);
+      g.arc(h1[0] - 4, h1[1], (9 * (o.bowR || 12)) / 12, -1.2, 1.2);
       g.stroke();
     }
   }
   if (o.shield) {
-    g.fillStyle = '#363a44';
-    g.strokeStyle = '#5c6270';
+    // o.armour (Knight's armour): a broader shield from 1, in the keep's colours from 2, gold-rimmed at 3
+    const A = o.armour || 0;
+    g.fillStyle = A >= 2 ? o.cape || '#363a44' : '#363a44';
+    g.strokeStyle = A >= 3 ? '#b79a55' : '#5c6270';
     g.lineWidth = 1.2;
     g.beginPath();
-    g.roundRect(6, -17, 6, 24, 2);
+    g.roundRect(6, -17, A >= 1 ? 7 : 6, 24, 2);
     g.fill();
     g.stroke();
-    g.fillStyle = '#5c6270';
+    g.fillStyle = A >= 3 ? '#b79a55' : '#5c6270';
     g.beginPath();
     g.arc(9, -5, 1.6, 0, 7);
     g.fill();
@@ -289,6 +351,10 @@ function fig(g, x, y, s, ang, face, col, kind, o = {}) {
     g.fill();
     g.fillStyle = '#16191f';
     g.fillRect(hx - 0.5, -22.6, 6.5, 1.7);
+    if (o.armour >= 3) {
+      g.fillStyle = '#b79a55';
+      g.fillRect(hx - 6.2, -16.4, 12.4, 1.4);
+    }
     g.strokeStyle = o.cape || '#6b2a2e';
     g.lineWidth = 2.4;
     g.beginPath();
@@ -357,7 +423,7 @@ function fig(g, x, y, s, ang, face, col, kind, o = {}) {
     g.fillRect(h1[0] - 16 * o.orb, h1[1] - 16 * o.orb, 32 * o.orb, 32 * o.orb);
     g.fillStyle = o.orbCore || '#a69fd0';
     g.beginPath();
-    g.arc(h1[0], h1[1], 2.2, 0, 7);
+    g.arc(h1[0], h1[1], 2.2 * (o.orbR || 1), 0, 7);
     g.fill();
   }
   if (o.eye) {

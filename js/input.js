@@ -7,6 +7,7 @@ function toLogical(ev) {
 }
 cv.addEventListener('pointerdown', ev => {
   AU.init();
+  if (S.mode === 'dawn') return endDawn();
   if (S.mode !== 'play' || S.paused) return;
   [P.x, P.y] = toLogical(ev);
   P.lx = P.x;
@@ -104,6 +105,7 @@ cv.addEventListener('pointercancel', release);
 addEventListener('keydown', ev => {
   if (ev.target && ev.target.tagName === 'INPUT' && ev.target.type === 'text') return; // typing a name
   const k = ev.key.toLowerCase();
+  if (S.mode === 'dawn' && [' ', 'enter', 'escape'].includes(k)) return endDawn();
   if (k === 'escape' && S.aim) {
     S.aim = null;
     return;

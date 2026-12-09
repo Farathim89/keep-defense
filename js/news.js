@@ -5,6 +5,13 @@
 
 const NEWS = [
   {
+    v: '1.5.6',
+    items: [
+      'Dawn after every night: the sky warms behind the keep, the horde trudges off over the hills, your garrison cheers on the walls and the gold for holding the keep is counted into your purse. Click to skip straight to camp.',
+      "Hero gear shows: the knight's arms lengthen and gild the sword; the knight's armour adds a pauldron, a shield in your colours and gold trim. The ranger's bow grows bigger and darker with gilded tips, the quiver fills up, and the cleric's blessed oils brighten the orb and trim the robe while the hymnal appears in hand.",
+    ],
+  },
+  {
     v: '1.5.5',
     items: [
       'Life at camp: between nights your garrison gathers round a fire in the yard. Archers warm their hands while one keeps watch, the knight sharpens a sword, the cleric blesses the fire and villagers stroll about, more of them as the keep grows.',

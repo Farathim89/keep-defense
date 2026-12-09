@@ -223,30 +223,22 @@ function drawYard(g) {
   if (S.knight) {
     const x = Y.fire + 20;
     // the shield leans on the log beside the knight
-    g.fillStyle = '#363a44';
-    g.strokeStyle = '#5c6270';
+    g.fillStyle = S.kArmor >= 2 ? look('ban')[2] : '#363a44';
+    g.strokeStyle = S.kArmor >= 3 ? '#b79a55' : '#5c6270';
     g.lineWidth = 1.2;
     g.beginPath();
     g.roundRect(x + 9, GY - 22, 7, 22, 2);
     g.fill();
     g.stroke();
-    fig(g, x, sitY(1.08), 1.08, 0, -1, '#cfc8b6', 'sharpen', {
-      wpn: 'sword',
-      hat: 'greathelm',
-      cape: look('ban')[2],
-      t: T,
-    });
+    fig(g, x, sitY(1.08), 1.08, 0, -1, '#cfc8b6', 'sharpen', { ...kGear(), shield: 0, t: T });
   }
   if (S.cleric && Y.cleric) {
     const [x, face] = Y.cleric;
     fig(g, x, GY, 0.92, 0, face, '#c8c0aa', 'cast', {
+      ...cGear(),
       t: T,
       k: 0.3 + Math.sin(T * 1.3) * 0.2,
-      robe: '#5a523f',
-      hat: 'hood',
-      orb: 0.5 + Math.sin(T * 2) * 0.15,
-      orbRGB: '214,196,140',
-      orbCore: '#e6d9a8',
+      orb: (0.5 + Math.sin(T * 2) * 0.15) * (1 + 0.18 * S.cBless),
     });
   }
 }

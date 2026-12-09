@@ -149,17 +149,27 @@ function clericUpdate(dt) {
   } else c.cd = 0.5; // nothing to do yet
 }
 
+// The cleric's look, with the bought gear: Blessed oils make the orb bigger and add gold trim to the robe
+// (level 2); the Hymnal puts a book in the other hand, glowing at level 3
+const cGear = () => ({
+  robe: '#5a523f',
+  hat: 'hood',
+  orbRGB: '214,196,140',
+  orbCore: '#e6d9a8',
+  orbR: 1 + 0.18 * S.cBless,
+  trim: S.cBless >= 2,
+  book: S.cHymn >= 1,
+  bookGlow: S.cHymn >= 3,
+});
+
 function drawCleric(g) {
   const c = S.cl;
   if (!c || (atCamp() && YARD[S.lvl].cleric)) return; // at camp the cleric blesses the fire (drawYard)
   fig(g, c.x, c.y, 0.92, 0, 1, '#c8c0aa', 'cast', {
+    ...cGear(),
     t: T,
     k: c.k,
-    robe: '#5a523f',
-    hat: 'hood',
-    orb: 0.4 + c.k * 0.5 + c.glow * 0.8,
-    orbRGB: '214,196,140',
-    orbCore: '#e6d9a8',
+    orb: (0.4 + c.k * 0.5 + c.glow * 0.8) * (1 + 0.18 * S.cBless),
   });
   g.font = '700 10px Cinzel, Georgia, serif';
   g.textAlign = 'center';

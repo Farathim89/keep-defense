@@ -305,6 +305,8 @@ function buildWave(n) {
 }
 function startNight() {
   S.build = null; // a keep still going up is finished at once
+  S.dawn = null;
+  S.n0 = { gold: S.gold, kills: S.kills }; // for the tally at dawn
   S.night++;
   S.q = buildWave(S.night);
   S.blood = bloodFor(S.night) ? 1 : 0;
@@ -400,9 +402,7 @@ function endNight() {
     show('pWin');
     return;
   }
-  if (fest) return startFest();
-  renderShop();
-  show('pShop');
+  startDawn(fest ? 'fest' : 'shop'); // dawn.js, then the camp or the harvest festival
 }
 function gameOver() {
   S.hp = 0;

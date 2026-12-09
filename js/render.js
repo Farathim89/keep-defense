@@ -261,6 +261,7 @@ function render() {
   }
   drawLiveBack(g);
   drawWeatherBack(g);
+  drawDawnSky(g);
   g.save();
   if (S.shake > 0) g.translate(rand(-S.shake, S.shake), rand(-S.shake, S.shake) * 0.6);
   if (S.build) drawBuild(g);
@@ -319,7 +320,12 @@ function render() {
   }
   // at camp only the first post keeps watch (the rest are at the fire: drawYard); nobody while building
   for (const d of S.build ? [] : atCamp() ? S.def.slice(0, 1) : S.def)
-    fig(g, d.x, d.y, 0.82, 0, 1, '#a89d86', 'shoot', { ...archerKit(), k: d.k });
+    S.dawn
+      ? fig(g, d.x, d.y - Math.abs(Math.sin(T * 6 + d.x)) * 3, 0.82, 0, 1, '#a89d86', 'cheer', {
+          ...archerKit(),
+          t: T + d.x,
+        })
+      : fig(g, d.x, d.y, 0.82, 0, 1, '#a89d86', 'shoot', { ...archerKit(), k: d.k });
   if (S.mage) {
     const ch = S.mode === 'play' ? clamp(1 - S.mageT / 1.2, 0, 1) : 0;
     fig(g, MAGE[0], MAGE[1], 0.85, 0, 1, '#9c96b8', 'cast', {
@@ -561,6 +567,7 @@ function render() {
     g.fillRect(0, 0, W, H);
   }
   g.drawImage(vigC, 0, 0, W, H);
+  drawDawnFront(g);
   if (S.hurt > 0) {
     g.fillStyle = `rgba(60,10,14,${(S.hurt * 0.45).toFixed(3)})`;
     g.fillRect(0, 0, W, H);
@@ -604,7 +611,7 @@ function heroCards(g) {
       bar: k.down > 0 ? 1 - k.down / KNIGHT.downTime : k.hp / max,
       barCol: k.down > 0 ? '#5a5f6b' : k.hp / max < 0.3 ? '#9a4a3a' : '#a89a6a',
       note: k.down > 0 ? 'down ' + Math.ceil(k.down) + 's' : '',
-      look: ['#cfc8b6', { wpn: 'sword', shield: 1, hat: 'greathelm', cape: look('ban')[2] }],
+      look: ['#cfc8b6', kGear()],
     });
   }
   if (S.ranger && S.rg)
@@ -614,7 +621,7 @@ function heroCards(g) {
       due: rPerkDue(),
       bar: S.rg.k,
       barCol: '#8fa07a',
-      look: ['#b4b09a', { wpn: 'bow', hat: 'hood', cape: '#2f4030' }],
+      look: ['#b4b09a', rGear()],
     });
   if (S.cleric && S.cl)
     list.push({
@@ -623,7 +630,7 @@ function heroCards(g) {
       due: cPerkDue(),
       bar: S.cl.k,
       barCol: '#d6c79a',
-      look: ['#c8c0aa', { robe: '#5a523f', hat: 'hood' }],
+      look: ['#c8c0aa', { ...cGear(), book: 0 }],
     });
   const w = 136,
     h = 46,
@@ -712,7 +719,7 @@ function hud(g) {
   g.fill();
   g.font = '700 18px Cinzel, Georgia, serif';
   g.fillStyle = '#c2ad7a';
-  g.fillText(S.gold, 391, 41);
+  g.fillText(purse(), 391, 41);
   if (S.night) {
     g.textAlign = 'center';
     g.font = '700 24px Cinzel, Georgia, serif';

@@ -152,16 +152,23 @@ function rangerUpdate(dt) {
   AU.play('tw');
 }
 
+// The ranger's look, with the bought gear: a bigger, darker bow with each Ranger's bow level (gilded tips at 3),
+// and a fuller quiver with each Ranger's quiver level
+const rGear = () => ({
+  wpn: 'bow',
+  hat: 'hood',
+  cape: '#2f4030',
+  bowR: 12 + S.rBow,
+  bowCol: S.rBow >= 2 ? '#3d3026' : '#5c5146',
+  bowTips: S.rBow >= 3,
+  quiver: S.rQuiver >= 1,
+  arrows: 1 + S.rQuiver,
+});
+
 function drawRanger(g) {
   const r = S.rg;
   if (!r) return;
-  fig(g, r.x, r.y, 0.9, 0, 1, '#b4b09a', 'shoot', {
-    k: r.k,
-    wpn: 'bow',
-    hat: 'hood',
-    cape: '#2f4030',
-    t: T,
-  });
+  fig(g, r.x, r.y, 0.9, 0, 1, '#b4b09a', S.dawn ? 'cheer' : 'shoot', { ...rGear(), k: r.k, t: T });
   g.font = '700 10px Cinzel, Georgia, serif';
   g.textAlign = 'center';
   g.fillStyle = '#9fb08a';

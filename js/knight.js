@@ -293,6 +293,17 @@ function knightUpdate(dt) {
   );
 }
 
+// The knight's look, with the bought gear: Knight's arms lengthen the blade (a gilded guard from level 2,
+// a gleaming edge at 3); Knight's armour adds a pauldron, then a shield in the keep's colours, then gold trim
+const kGear = () => ({
+  wpn: 'sword',
+  shield: 1,
+  hat: 'greathelm',
+  cape: look('ban')[2],
+  blade: S.kArms,
+  armour: S.kArmor,
+});
+
 function drawKnight(g) {
   const k = S.kn;
   if (!k || atCamp()) return; // at camp the knight sits by the fire (drawYard)
@@ -308,12 +319,9 @@ function drawKnight(g) {
     down ? (-PI / 2) * rise : 0,
     k.face,
     '#cfc8b6',
-    k.swing > 0 ? 'strike' : k.moving ? 'walk' : 'stand',
+    k.swing > 0 ? 'strike' : k.moving ? 'walk' : S.dawn ? 'cheer' : 'stand',
     {
-      wpn: 'sword',
-      shield: 1,
-      hat: 'greathelm',
-      cape: look('ban')[2],
+      ...kGear(),
       t: T,
       ph: k.ph,
       k: 1 - k.swing,
