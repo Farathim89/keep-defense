@@ -365,7 +365,15 @@ function startNight() {
         wc: '#b0605a',
         life: 3.4,
       }
-    : { t: 'Night ' + S.night, sub: nw, w: WEATHER[S.weather].sub, life: 3.2 };
+    : seasonFor(S.night) !== seasonFor(S.night - 1) && S.night > 1
+      ? // the season turns (season.js)
+        {
+          t: 'Night ' + S.night,
+          sub: nw,
+          w: SEA().name + '. ' + (WEATHER[S.weather].sub || SEA().sub),
+          life: 3.6,
+        }
+      : { t: 'Night ' + S.night, sub: nw, w: WEATHER[S.weather].sub, life: 3.2 };
   if (S.endless && S.night >= 40) unlock('endless40');
   AU.play('horn');
   if (S.blood) AU.play('raise');

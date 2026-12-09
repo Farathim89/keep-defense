@@ -549,6 +549,12 @@ function drawCastle() {
   }
   ageKeep(g);
   ageKeep(fg);
+  const cap = SEA().cap; // frost or snow on the walls (season.js)
+  if (cap) {
+    snowCap(c, ...cap.keep);
+    snowCap(fc, ...cap.keep);
+  }
+  c.season = seasonNow();
   castleF = fc;
   return c;
 }

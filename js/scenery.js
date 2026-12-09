@@ -76,6 +76,8 @@ function pine(g, x, base, h, col, rim) {
     }
   }
 }
+// A bare tree, branching; the tips of its outer twigs are gathered in TIPS (for the season's leaves)
+let TIPS = [];
 function deadTree(g, x, y, len, ang, d) {
   if (!d) return;
   const ex = x + Math.sin(ang) * len,
@@ -85,6 +87,7 @@ function deadTree(g, x, y, len, ang, d) {
   g.moveTo(x, y);
   g.lineTo(ex, ey);
   g.stroke();
+  if (d <= 2) TIPS.push([ex, ey]);
   deadTree(g, ex, ey, len * 0.72, ang - 0.5 + sr() * 0.3, d - 1);
   deadTree(g, ex, ey, len * 0.7, ang + 0.35 + sr() * 0.3, d - 1);
 }
@@ -396,7 +399,7 @@ function drawField(g) {
   for (let i = 0; i < 150; i++) {
     const x = sr() * W,
       n = 3 + Math.floor(sr() * 6);
-    g.strokeStyle = sr() < 0.5 ? '#212a3b' : '#293245';
+    g.strokeStyle = SEA().grass[sr() < 0.5 ? 0 : 1]; // the season's grass (season.js)
     g.lineWidth = 1;
     g.beginPath();
     for (let k = 0; k < n; k++) {
@@ -444,9 +447,13 @@ function drawField(g) {
   g.restore();
   g.strokeStyle = '#10141d';
   g.lineCap = 'round';
+  TIPS = [];
   deadTree(g, 880, GY, 48, -0.05, 6);
   deadTree(g, 1175, GY, 40, 0.08, 6);
   deadTree(g, 700, GY, 26, 0.1, 5);
+  const s0 = seed; // the leaves draw on their own random numbers, so the rest of the field stays put
+  treeLeaves(g, TIPS);
+  seed = s0;
   g.fillStyle = '#0f131c';
   for (const [x, h, cross] of [
     [960, 14, 0],
@@ -495,11 +502,21 @@ function drawBG() {
   c.blood = blood;
   drawSky(g, sk);
   drawMoon(g, sk);
-  drawRanges(g);
-  drawNearHills(g);
-  drawCamp(g);
-  drawField(g);
+  // the ranges and the near ground go on their own layers, so frost and snow can settle on their tops
+  const cap = SEA().cap,
+    [rc, rg] = mk(),
+    [nc, ng] = mk();
+  drawRanges(rg);
+  if (cap) snowCap(rc, ...cap.range);
+  g.drawImage(rc, 0, 0, W, H);
+  drawNearHills(ng);
+  drawCamp(ng);
+  drawField(ng);
+  if (cap) snowCap(nc, ...cap.near);
+  g.drawImage(nc, 0, 0, W, H);
+  snowField(g, SEA().ground);
   grainOver(g, 0.16);
+  c.season = seasonNow();
   return c;
 }
 
@@ -629,7 +646,9 @@ function drawLiveBack(g) {
 
 // In front of the field: fireflies drifting and blinking low over the grass.
 function drawLiveFront(g) {
-  for (const f of FLIES) {
+  const nf = FLIES.length * SEA().flies; // only in the warm months (season.js)
+  for (const [i, f] of FLIES.entries()) {
+    if (i >= nf) break;
     const x = f.x + Math.sin(T * 0.31 * f.s + f.p) * 34,
       y = f.y + Math.sin(T * 0.47 * f.s + f.p * 2) * 14,
       b = Math.pow(Math.max(0, Math.sin(T * 1.2 * f.s + f.p)), 6);

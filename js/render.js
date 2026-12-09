@@ -237,7 +237,8 @@ function drawEnemy(g, e) {
 function render() {
   const g = ctx;
   g.setTransform(K, 0, 0, K, 0, 0);
-  if (bgC.blood !== !!S.blood) bgC = drawBG(); // the blood moon rose or set
+  if (bgC.blood !== !!S.blood || bgC.season !== seasonNow()) bgC = drawBG(); // the blood moon rose or set, or the season turned
+  if (castleC.season !== seasonNow() && !S.build) castleC = drawCastle(); // frost or snow on the walls (season.js)
   g.drawImage(bgC, 0, 0, W, H);
   for (const s of STARS) {
     const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(T * s.s + s.p));
@@ -560,6 +561,7 @@ function render() {
     g.fillStyle = gr;
     g.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
   }
+  drawSeasonFront(g);
   drawWeatherFront(g);
   if (S.blood) {
     // a faint red wash over the whole field under a blood moon
@@ -731,6 +733,9 @@ function hud(g) {
           ? 'Blood Moon'
           : (WEATHER[S.weather] || WEATHER.clear).name;
     g.fillText((S.endless ? 'Endless · ' : '') + 'Night ' + S.night + (wn ? ' · ' + wn : ''), W / 2, 42);
+    g.font = "italic 500 14px 'Alegreya Sans', Georgia, serif";
+    g.fillStyle = '#8f96a3';
+    g.fillText(SEA().name, W / 2, 60);
     if (S.mode === 'play') {
       const left = S.q.length + S.enemies.filter(e => !e.dead).length;
       g.font = "500 15px 'Alegreya Sans', Georgia, serif";

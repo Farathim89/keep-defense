@@ -21,12 +21,14 @@ function bloodRoll(n) {
 }
 const bloodFor = n => bloodRoll(n) && !bloodRoll(n - 1);
 
-// The weather of night n: half the nights are clear, the first two always are, and so are blood moons.
+// The weather of night n: about half the nights are clear, the first two always are, and so are blood moons;
+// the rest depends on the season
 function weatherFor(n) {
   if (n <= 2 || bloodFor(n)) return 'clear';
   let r = Math.sin(n * 127.1 + 0.37) * 43758.5453;
   r -= Math.floor(r);
-  return r < 0.5 ? 'clear' : r < 0.7 ? 'rain' : r < 0.85 ? 'fog' : 'snow';
+  const [c, rn, fg] = SEASON[seasonFor(n)].wx; // likelier snow and rarer rain as winter comes (season.js)
+  return r < c ? 'clear' : r < rn ? 'rain' : r < fg ? 'fog' : 'snow';
 }
 // Is weather k in force right now (for the game rules)?
 const wxIs = k => S.mode === 'play' && S.weather === k;

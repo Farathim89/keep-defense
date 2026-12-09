@@ -5,6 +5,14 @@
 
 const NEWS = [
   {
+    v: '1.5.9',
+    items: [
+      'Seasons across the siege: the 30 nights run from late summer through autumn and the first frosts into deep winter. The trees leaf, turn and go bare, leaves drift down in autumn, fireflies keep to the warm nights, and frost and then snow settle on the hills, the pines and every battlement of your keep.',
+      'Snow comes more often as winter draws in, and rain less. In Endless the year turns on, six nights a season, starting with spring.',
+      'The season is shown under the night in the HUD, and the night banner says when it turns.',
+    ],
+  },
+  {
     v: '1.5.8',
     items: [
       "The harvest festival's travelling merchant now comes with the covered cart, hung with bunting, the rare wares laid out on a trestle table.",
