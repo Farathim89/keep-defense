@@ -1,11 +1,13 @@
 // Keep Defense: state.js
 // Run state (newState), the pointer, and the sky decorations (stars, clouds, fog).
 
-// S: the current run. K: canvas scale. bgC/castleC/vigC: prerendered layers. T: clock. uid: id counter
+// S: the current run. K: canvas scale. bgC/castleC/castleF/vigC: prerendered layers (castleF: battlements and
+// fences drawn in front of the defenders). T: clock. uid: id counter
 let S,
   K = 1,
   bgC,
   castleC,
+  castleF,
   vigC,
   T = 0,
   uid = 0;

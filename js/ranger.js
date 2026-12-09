@@ -15,7 +15,7 @@ const RANGER = {
   names: ['Wren', 'Rowan', 'Sorrel', 'Linden', 'Fenna', 'Hale', 'Ash'],
 };
 // Where the ranger stands on each keep stage [x, y] (feet); stages before the Stone Keep have no spot
-const RPOST = [null, null, [246, 518], [288, 500], [335, 430], [420, 410]];
+const RPOST = [null, null, [244, 532], [130, 400], [306, 430], [306, 430]];
 // Perks, in pairs: [level, [id, name, description], [id, name, description]]
 const RPERKS = [
   [

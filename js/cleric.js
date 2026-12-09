@@ -1,5 +1,5 @@
 // Keep Defense: cleric.js
-// The hero cleric: hired at camp from the Walled Keep on, stands in the yard behind the gate and prays.
+// The hero cleric: hired at camp from the Walled Keep on, stands behind the walls and prays.
 // Each prayer helps where it is needed most: gets a fallen knight back up sooner, heals a hurt knight,
 // or mends the walls a little. Safe behind the walls. Levels up from prayers that helped.
 // Saved per run in S: cleric (0/1), cName, cLvl, cXp, cBless, cHymn, cPerks. S.cl is the figure.
@@ -47,11 +47,13 @@ function cStats() {
     smite: 45 * (1 + 0.12 * (L - 1)),
   };
 }
-// Where the cleric stands: in the yard just behind the wall
-const cPost = () => LV[S.lvl].wall - 34;
+// Where the cleric stands on each keep stage [x, y] (feet): on the low wall of the Walled Keep, then in the
+// street inside the castle walls
+const CPOST = [null, null, null, [207, 530], [59, 600], [59, 600]];
 
 function clericReset() {
-  S.cl = S.cleric && S.lvl >= 1 ? { x: cPost(), cd: 2, k: 0, glow: 0 } : null;
+  const p = CPOST[S.lvl];
+  S.cl = S.cleric && p ? { x: p[0], y: p[1], cd: 2, k: 0, glow: 0 } : null;
 }
 
 function clericXp(n) {
@@ -60,8 +62,9 @@ function clericXp(n) {
     S.cXp -= kNeed(S.cLvl);
     S.cLvl++;
     if (S.cl) {
-      text(S.cl.x, GY - 70, 'Level ' + S.cLvl + '!', '#d6c79a');
-      if (CPERKS.some(p => p[0] === S.cLvl)) text(S.cl.x, GY - 88, 'Perk ready: choose at camp', '#a89a6a');
+      text(S.cl.x, S.cl.y - 70, 'Level ' + S.cLvl + '!', '#d6c79a');
+      if (CPERKS.some(p => p[0] === S.cLvl))
+        text(S.cl.x, S.cl.y - 88, 'Perk ready: choose at camp', '#a89a6a');
     }
     AU.play('ach');
   }
@@ -149,7 +152,7 @@ function clericUpdate(dt) {
 function drawCleric(g) {
   const c = S.cl;
   if (!c) return;
-  fig(g, c.x, GY, 0.92, 0, 1, '#c8c0aa', 'cast', {
+  fig(g, c.x, c.y, 0.92, 0, 1, '#c8c0aa', 'cast', {
     t: T,
     k: c.k,
     robe: '#5a523f',
@@ -161,5 +164,5 @@ function drawCleric(g) {
   g.font = '700 10px Cinzel, Georgia, serif';
   g.textAlign = 'center';
   g.fillStyle = '#d6c79a';
-  g.fillText('Lv ' + S.cLvl, c.x, GY - 58);
+  g.fillText('Lv ' + S.cLvl, c.x, c.y - 58);
 }

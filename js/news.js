@@ -5,6 +5,15 @@
 
 const NEWS = [
   {
+    v: '1.5.4',
+    items: [
+      'The first camp is a real camp now: a fenced yard with a crackling camp fire, and your archer keeps watch from a lookout step behind a stake fence.',
+      'The Cabin and the Stone Keep get a proper palisade, with the archers (and the ranger) on a walkway behind it.',
+      'Archers, the mage, the ranger and the cleric now stand behind the battlements instead of on top of them.',
+      'Tidier posts on every keep: nobody overlaps anymore. The cleric prays from the low wall of the Walled Keep, and from the street inside the Castle.',
+    ],
+  },
+  {
     v: '1.5.3',
     items: [
       'Hero balance pass, tested over hundreds of simulated 30-night sieges: each hero now saves your walls about as much as the others.',

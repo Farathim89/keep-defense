@@ -280,6 +280,7 @@ function render() {
     g.fill();
   }
   for (const [x, y, pole] of TORCH[S.lvl]) drawTorch(g, x, y, pole);
+  if (CAMPFIRE[S.lvl] != null) drawCampfire(g, CAMPFIRE[S.lvl]);
   if (S.cata && S.lvl >= 4) {
     const [x, y] = CATA;
     g.fillStyle = '#2b231b';
@@ -314,6 +315,21 @@ function render() {
     }
     g.restore();
   }
+  for (const d of S.def) fig(g, d.x, d.y, 0.82, 0, 1, '#a89d86', 'shoot', { k: d.k, wpn: 'bow' });
+  if (S.mage) {
+    const ch = S.mode === 'play' ? clamp(1 - S.mageT / 1.2, 0, 1) : 0;
+    fig(g, MAGE[0], MAGE[1], 0.85, 0, 1, '#9c96b8', 'cast', {
+      t: T,
+      k: ch,
+      robe: '#3f3b5c',
+      hat: 'wiz',
+      orb: 0.6 + ch * 0.8 + Math.sin(T * 3) * 0.1,
+    });
+  }
+  drawCleric(g);
+  drawRanger(g);
+  // battlements and fences in front of the defenders
+  if (castleF) g.drawImage(castleF, 0, 0, W, H);
   if (S.oil && OILP[S.lvl]) {
     const [x, y] = OILP[S.lvl];
     g.fillStyle = 'rgba(190,110,50,.5)';
@@ -336,17 +352,6 @@ function render() {
       g.quadraticCurveTo(wl + 12, y, wl + 10 + Math.sin(T * 30) * 1.5, GY);
       g.stroke();
     }
-  }
-  for (const d of S.def) fig(g, d.x, d.y, 0.82, 0, 1, '#a89d86', 'shoot', { k: d.k, wpn: 'bow' });
-  if (S.mage) {
-    const ch = S.mode === 'play' ? clamp(1 - S.mageT / 1.2, 0, 1) : 0;
-    fig(g, MAGE[0], MAGE[1], 0.85, 0, 1, '#9c96b8', 'cast', {
-      t: T,
-      k: ch,
-      robe: '#3f3b5c',
-      hat: 'wiz',
-      orb: 0.6 + ch * 0.8 + Math.sin(T * 3) * 0.1,
-    });
   }
   for (const a of S.arrows)
     if (a.stuck && !a.dark) {
@@ -392,9 +397,7 @@ function render() {
     g.fill();
   }
   for (const e of S.enemies) if (e.state === 'corpse') drawEnemy(g, e);
-  drawCleric(g);
   drawKnight(g);
-  drawRanger(g);
   drawFest(g);
   for (const e of S.enemies) if (e.state !== 'corpse' && e !== S.held) drawEnemy(g, e);
   if (S.moat) {

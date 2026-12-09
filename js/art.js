@@ -244,7 +244,13 @@ function roof(g, x1, x2, yb, ay, col, kind) {
   g.lineTo(x2, yb);
   g.stroke();
 }
+// While a keep stage is being drawn, FQ collects the pieces that stand in front of the defenders
+// (battlements, fences). drawCastle paints them onto their own layer, castleF, which render() lays over
+// the archers, the mage, the ranger and the cleric, so they stand behind them instead of on top.
+let FQ = null;
+const front = f => FQ.push(f);
 function merlons(g, x, y, w, col) {
+  if (FQ) return front(fg => merlons(fg, x, y, w, col));
   const mw = 9,
     n = Math.max(2, Math.round((w + 7) / 16)),
     sp = (w - mw) / (n - 1);
@@ -265,26 +271,112 @@ function walkway(g, x1, x2, y) {
   g.stroke();
   planks(g, x1, y, x2 - x1, 5, '#3a2e24', 1);
 }
-function palisade(g, x, n) {
+// A palisade of n sharpened logs from x, their points near `top`
+function palisade(g, x, n, top = 518) {
   for (let i = 0; i < n; i++) {
     const xx = x + i * 7,
-      top = 518 + sr() * 8;
+      t = top + sr() * 8;
     g.fillStyle = i % 2 ? '#2b231c' : '#31281f';
     g.beginPath();
     g.moveTo(xx, GY);
-    g.lineTo(xx, top);
-    g.lineTo(xx + 3.5, top - 9);
-    g.lineTo(xx + 7, top);
+    g.lineTo(xx, t);
+    g.lineTo(xx + 3.5, t - 9);
+    g.lineTo(xx + 7, t);
     g.lineTo(xx + 7, GY);
     g.fill();
     g.fillStyle = 'rgba(0,0,0,.4)';
-    g.fillRect(xx, top, 1, GY - top);
+    g.fillRect(xx, t, 1, GY - t);
   }
   g.fillStyle = '#1c1610';
-  g.fillRect(x - 1, 540, n * 7 + 2, 3);
-  g.fillRect(x - 1, 582, n * 7 + 2, 3);
+  g.fillRect(x - 1, top + 22, n * 7 + 2, 3);
+  g.fillRect(x - 1, top + 64, n * 7 + 2, 3);
   g.fillStyle = 'rgba(150,165,195,.1)';
-  g.fillRect(x + n * 7 - 2, 522, 2, 78);
+  g.fillRect(x + n * 7 - 2, top + 4, 2, GY - top - 4);
+}
+// The camp's fence: thin sharpened stakes lashed to two rails
+function stakeFence(g, x1, x2, top) {
+  for (let x = x1; x + 5 <= x2; x += 6) {
+    const t = top + sr() * 6;
+    g.fillStyle = sr() < 0.5 ? '#2e251d' : '#352b21';
+    g.beginPath();
+    g.moveTo(x, GY);
+    g.lineTo(x, t);
+    g.lineTo(x + 2.5, t - 6);
+    g.lineTo(x + 5, t);
+    g.lineTo(x + 5, GY);
+    g.fill();
+    g.fillStyle = 'rgba(0,0,0,.35)';
+    g.fillRect(x, t, 1, GY - t);
+  }
+  g.fillStyle = '#1d1712';
+  g.fillRect(x1 - 2, top + 14, x2 - x1 + 3, 3);
+  g.fillRect(x1 - 2, top + 34, x2 - x1 + 3, 3);
+  g.fillStyle = 'rgba(150,165,195,.1)';
+  g.fillRect(x2 - 2, top + 2, 2, GY - top - 2);
+}
+// A low rail fence along the back of the yard
+function railFence(g, x1, x2, top) {
+  g.fillStyle = '#241d16';
+  for (let x = x1; x <= x2; x += 22) g.fillRect(x, top, 3, GY - top);
+  g.fillRect(x1, top + 5, x2 - x1 + 3, 2.5);
+  g.fillRect(x1, top + 16, x2 - x1 + 3, 2.5);
+}
+// A lookout step behind the fence: planks on two braced legs
+function lookout(g, x1, x2, y) {
+  g.fillStyle = '#211a14';
+  g.fillRect(x1 + 2, y, 3, GY - y);
+  g.fillRect(x2 - 5, y, 3, GY - y);
+  g.strokeStyle = '#1c1611';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(x1 + 4, GY - 2);
+  g.lineTo(x2 - 4, y + 4);
+  g.stroke();
+  planks(g, x1, y, x2 - x1, 5, '#3a2e24', 0);
+}
+// Firewood stacked against a wall: rows of log ends
+function woodpile(g, x, w, rows) {
+  for (let r = 0; r < rows; r++)
+    for (let xx = x + (r % 2) * 3; xx + 6 <= x + w; xx += 6.5) {
+      const cy = GY - 3 - r * 5.5;
+      g.fillStyle = sr() < 0.5 ? '#3a2d21' : '#33281d';
+      g.beginPath();
+      g.arc(xx + 3, cy, 3, 0, 7);
+      g.fill();
+      g.fillStyle = 'rgba(150,120,80,.3)';
+      g.beginPath();
+      g.arc(xx + 3, cy, 1.4, 0, 7);
+      g.fill();
+    }
+}
+function barrel(g, x, y) {
+  planks(g, x, y, 12, GY - y, '#33281e', 1);
+  g.fillStyle = '#1a1612';
+  g.fillRect(x, y + 3, 12, 1.5);
+  g.fillRect(x, GY - 5, 12, 1.5);
+}
+// The ring of stones, the crossed logs and a log seat of the camp fire (the flames are live: drawCampfire)
+function firePit(g, x) {
+  g.fillStyle = '#1e1813';
+  g.fillRect(x + 12, GY - 6, 16, 6);
+  g.fillStyle = 'rgba(150,120,80,.25)';
+  g.beginPath();
+  g.ellipse(x + 28, GY - 3, 1.5, 3, 0, 0, 7);
+  g.fill();
+  g.strokeStyle = '#2b2119';
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(x - 8, GY - 2);
+  g.lineTo(x + 6, GY - 8);
+  g.moveTo(x + 8, GY - 2);
+  g.lineTo(x - 6, GY - 8);
+  g.stroke();
+  for (let i = -3; i <= 3; i++) {
+    g.fillStyle = i % 2 ? '#2a2d33' : '#30333a';
+    g.beginPath();
+    g.ellipse(x + i * 3.6, GY - 1.2, 2.4, 1.9, 0, 0, 7);
+    g.fill();
+  }
 }
 function hut(g, o, crate) {
   planks(g, o + 50, 546, 100, 54, '#30271f', 1);
@@ -317,16 +409,29 @@ function keepTower(g, x, y, w) {
   merlons(g, x, y, w, '#383e4a');
 }
 const BUILD = [
-  g => hut(g, 0, 1),
+  // the camp: a hut in a fenced yard with a camp fire, the archer on a lookout step behind the stakes
   g => {
+    railFence(g, 0, 176, 566);
+    firePit(g, CAMPFIRE[0]);
+    hut(g, 0, 0);
+    woodpile(g, 150, 10, 2);
+    lookout(g, 148, 184, 568);
+    front(fg => stakeFence(fg, 158, 192, 548));
+  },
+  // a cabin inside a stockade: archers on a walkway behind the palisade
+  g => {
+    palisade(g, 0, 6, 532);
+    firePit(g, CAMPFIRE[1]);
     planks(g, 40, 500, 130, 100, '#33291f', 0);
     win(g, 55, 522, 15, 15);
     win(g, 140, 522, 15, 15);
     door(g, 96, 556, 22, 44);
     roof(g, 28, 182, 505, 440, '#2e2526', 'shingle');
     stone(g, 135, 448, 15, 32, '#3a3f4a');
-    walkway(g, 170, 218, 548);
-    palisade(g, 218, 3);
+    barrel(g, 172, 584);
+    woodpile(g, 188, 24, 3);
+    walkway(g, 168, 242, 532);
+    front(fg => palisade(fg, 199, 6, 528));
   },
   g => {
     hut(g, -40, 0);
@@ -335,8 +440,8 @@ const BUILD = [
     slit(g, 170, 456);
     win(g, 126, 468, 18, 26, 1);
     door(g, 120, 550, 30, 50, 1);
-    walkway(g, 190, 238, 548);
-    palisade(g, 238, 3);
+    walkway(g, 190, 262, 532);
+    front(fg => palisade(fg, 206, 8, 528));
   },
   g => {
     cottage(g, 4, 58, 540, 0);
@@ -403,8 +508,10 @@ function L4(g, town) {
   slit(g, 313, 520);
 }
 function drawCastle() {
-  const [c, g] = mk();
+  const [c, g] = mk(),
+    [fc, fg] = mk();
   seed = 11 + S.lvl * 7;
+  FQ = [];
   if (S.mage) {
     stone(g, 20, 350, 36, 250, '#30354a');
     merlons(g, 20, 350, 36, '#30354a');
@@ -412,6 +519,9 @@ function drawCastle() {
     slit(g, 38, 430);
   }
   BUILD[S.lvl](g);
+  const q = FQ;
+  FQ = null;
+  for (const f of q) f(fg);
   const wl = LV[S.lvl].wall;
   if (S.moat) {
     g.fillStyle = '#05070b';
@@ -437,7 +547,14 @@ function drawCastle() {
     g.fillStyle = 'rgba(60,20,24,.35)';
     for (let i = 0; i < 6; i++) g.fillRect(wl + 82 + sr() * 64, GY, 3 + sr() * 5, 2);
   }
-  // weathering: soot and damp patches over the whole keep, green damp creeping up from the ground
+  ageKeep(g);
+  ageKeep(fg);
+  castleF = fc;
+  return c;
+}
+// Weathering for a keep layer: soot and damp patches all over, green damp creeping up from the ground,
+// the chosen stone look's colour wash, and film grain
+function ageKeep(g) {
   mottle(g, 0, 100, 600, 520, [8, 10, 14], 0.38, 46, 0.42, 'source-atop', S.lvl * 3.1);
   mottle(g, 0, GY - 70, 600, 80, [34, 52, 34], 0.3, 16, 0.5, 'source-atop', 9);
   const tn = TINT[look('stone')[0]];
@@ -448,5 +565,4 @@ function drawCastle() {
     g.globalCompositeOperation = 'source-over';
   }
   grainOver(g, 0.35, true);
-  return c;
 }

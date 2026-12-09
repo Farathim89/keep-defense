@@ -541,6 +541,45 @@ function drawTorch(g, x, y, pole = 0, size = 1) {
   g.fill();
 }
 
+// The camp fire in the yard of the first stages: a wide warm glow, three licking flames and embers
+// drifting up (the stones and logs under it are part of the keep art: firePit in art.js)
+function drawCampfire(g, x) {
+  const y = GY - 6,
+    f = 0.85 + Math.sin(T * 11 + 1.3) * 0.09 + Math.sin(T * 4.7) * 0.07,
+    r = 95 * f,
+    gr = g.createRadialGradient(x, y - 4, 2, x, y - 4, r);
+  gr.addColorStop(0, 'rgba(210,125,58,.3)');
+  gr.addColorStop(0.4, 'rgba(200,115,55,.1)');
+  gr.addColorStop(1, 'rgba(200,115,55,0)');
+  g.fillStyle = gr;
+  g.fillRect(x - r, y - 4 - r, r * 2, r * 2);
+  for (const [dx, h, ph, col] of [
+    [-3.5, 11, 0, 'rgba(190,100,50,.85)'],
+    [3.5, 12, 2.1, 'rgba(190,100,50,.85)'],
+    [0, 18, 4.2, 'rgba(210,135,66,.9)'],
+  ]) {
+    const hh = h * f * (1 + 0.16 * Math.sin(T * 13 + ph)),
+      sway = Math.sin(T * 8 + ph) * 1.6;
+    g.fillStyle = col;
+    g.beginPath();
+    g.moveTo(x + dx - 4, y + 2);
+    g.quadraticCurveTo(x + dx - 4.5, y - hh * 0.5, x + dx + sway, y - hh);
+    g.quadraticCurveTo(x + dx + 4.5, y - hh * 0.5, x + dx + 4, y + 2);
+    g.fill();
+  }
+  g.fillStyle = 'rgba(232,196,120,.85)';
+  g.beginPath();
+  g.ellipse(x, y - 2, 2.4, 5 * f, 0, 0, 7);
+  g.fill();
+  for (let i = 0; i < 4; i++) {
+    const p = (T * 0.55 + i * 0.27) % 1,
+      ex = x + Math.sin(T * 2.3 + i * 1.7) * 3 + Math.sin(i * 5.1) * 4 * p,
+      ey = y - 8 - p * 46;
+    g.fillStyle = `rgba(235,160,80,${(0.85 * (1 - p)).toFixed(3)})`;
+    g.fillRect(ex - 0.8, ey - 0.8, 1.6, 1.6);
+  }
+}
+
 // Behind the keep: a rare shooting star, the flickering campfires and torches of the horde.
 function drawLiveBack(g) {
   if (!shoot && T > nextShoot) {

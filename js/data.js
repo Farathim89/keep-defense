@@ -14,35 +14,43 @@ const LV = [
 const A4 = [
   [115, 360],
   [180, 360],
-  [222, 480],
-  [268, 480],
-  [306, 430],
+  [214, 480],
+  [245, 480],
+  [276, 480],
 ];
 // Archer post positions [x, y] for each keep stage (the number of posts is the archer limit)
 const ARCH = [
-  [[167, 576]],
+  [[168, 568]],
   [
-    [186, 548],
-    [206, 548],
+    [206, 532],
+    [228, 532],
   ],
   [
     [102, 420],
     [166, 420],
-    [222, 548],
+    [212, 532],
   ],
   [
     [95, 400],
     [165, 400],
-    [234, 500],
-    [261, 500],
+    [240, 500],
+    [262, 500],
   ],
   A4,
-  [...A4, [393, 410]],
+  [...A4, [390, 410]],
 ];
+// The camp fire in the yard of the first two stages (x; the flames are live, see drawCampfire)
+const CAMPFIRE = [16, 14, null, null, null, null];
 // Chimney smoke spots per stage
 const CHIM = [
-  [[100, 492]],
-  [[142, 446]],
+  [
+    [100, 492],
+    [16, 582],
+  ],
+  [
+    [142, 446],
+    [14, 582],
+  ],
   [[60, 492]],
   [[48, 504]],
   [
@@ -60,13 +68,11 @@ const TORCH = [
   [
     [84, 572],
     [118, 572],
-    [26, 572, 28],
   ],
   [
     [88, 560],
     [126, 560],
     [173, 532],
-    [18, 566, 34],
   ],
   [
     [110, 538],
@@ -77,7 +83,7 @@ const TORCH = [
   [
     [106, 538],
     [154, 538],
-    [210, 516],
+    [208, 552],
     [262, 516],
     [48, 562],
   ],
@@ -109,11 +115,11 @@ const BAN = [
   [],
   [],
   [[134, 420]],
-  [[130, 400]],
+  [[186, 400]],
   [[148, 360]],
   [
     [148, 360],
-    [379, 410],
+    [422, 410],
   ],
 ];
 // Where the mage stands on the mage tower
@@ -324,7 +330,7 @@ const SKIES = {
 // y of the wall top per stage (climbers breach here)
 const WTOP = [546, 520, 518, 500, 430, 410];
 // Boiling oil cauldron position per stage (needs a Walled Keep)
-const OILP = [null, null, null, [282, 500], [334, 430], [419, 410]];
+const OILP = [null, null, null, [283, 500], [334, 430], [419, 410]];
 // Catapult position (needs a Castle)
 const CATA = [150, 360];
 // Difficulty multipliers for raider hp, raider damage, raider count and gold

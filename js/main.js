@@ -31,7 +31,12 @@ function frame(now) {
     S.mode === 'play' && !S.paused ? (S.enemies.some(e => e.t.boss && !e.dead) ? 'boss' : 'battle') : 'calm',
   );
   AU.tick();
-  AU.amb(dt, AU.mood === 'calm', S.mode === 'menu' ? 0 : TORCH[S.lvl].length, S.fires.length);
+  AU.amb(
+    dt,
+    AU.mood === 'calm',
+    S.mode === 'menu' ? 0 : TORCH[S.lvl].length + (CAMPFIRE[S.lvl] != null ? 3 : 0),
+    S.fires.length,
+  );
   if (!S.paused) {
     const n = S.mode === 'play' ? S.speed : 1;
     for (let i = 0; i < n; i++) update(dt);
