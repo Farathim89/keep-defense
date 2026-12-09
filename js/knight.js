@@ -295,7 +295,7 @@ function knightUpdate(dt) {
 
 function drawKnight(g) {
   const k = S.kn;
-  if (!k) return;
+  if (!k || atCamp()) return; // at camp the knight sits by the fire (drawYard)
   const down = k.down > 0,
     rise = down && k.down < 1 ? k.down : 1;
   g.save();

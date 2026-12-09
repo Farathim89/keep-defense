@@ -151,7 +151,7 @@ function clericUpdate(dt) {
 
 function drawCleric(g) {
   const c = S.cl;
-  if (!c) return;
+  if (!c || (atCamp() && YARD[S.lvl].cleric)) return; // at camp the cleric blesses the fire (drawYard)
   fig(g, c.x, c.y, 0.92, 0, 1, '#c8c0aa', 'cast', {
     t: T,
     k: c.k,

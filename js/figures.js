@@ -61,6 +61,31 @@ function pose(kind, ph, k, t) {
       L1 = [0.15, 0];
       L2 = [-0.15, 0];
       break;
+    // at camp: seated (hips on a log, feet on the ground: see sitY in yard.js), warming hands at the fire,
+    // and the knight drawing a whetstone along the sword across the knees
+    case 'sit':
+    case 'sitwarm':
+    case 'sharpen':
+      L1 = [1.45, -1.45];
+      L2 = [1.3, -1.3];
+      lean = -0.04;
+      if (kind === 'sit') {
+        A1 = [0.9, 0.7];
+        A2 = [0.7, 0.8];
+      } else if (kind === 'sitwarm') {
+        A1 = [1.75, -0.15];
+        A2 = [1.6, -0.05];
+      } else {
+        A1 = [1.35, 0.25];
+        A2 = [1.45 + Math.sin(t * 5) * 0.35, 0.2];
+      }
+      break;
+    case 'warm':
+      A1 = [1.75 + Math.sin(t * 0.9) * 0.05, -0.2];
+      A2 = [1.6, -0.1];
+      L1 = [0.15, 0];
+      L2 = [-0.15, 0];
+      break;
     default:
       A1 = [0.7, 0.5];
       A2 = [-0.4, 0.6];
@@ -117,6 +142,27 @@ function fig(g, x, y, s, ang, face, col, kind, o = {}) {
     g.lineTo(sx - 4, 15);
     g.closePath();
     g.fill();
+  }
+  // archer training kit: a tabard in the keep's colours and a quiver on the back
+  if (o.tabard) {
+    g.fillStyle = o.tabard;
+    g.beginPath();
+    g.moveTo(sx - 3.5, sy + 1);
+    g.lineTo(sx + 3.5, sy + 1);
+    g.lineTo(5, 8);
+    g.lineTo(-5, 8);
+    g.fill();
+  }
+  if (o.quiver) {
+    g.fillStyle = '#4a3b2c';
+    g.save();
+    g.translate(sx - 5, sy - 2);
+    g.rotate(0.35);
+    g.fillRect(-2, 0, 4, 13);
+    g.fillStyle = '#8d8678';
+    g.fillRect(-1.5, -3, 1, 3);
+    g.fillRect(0.5, -4, 1, 4);
+    g.restore();
   }
   g.strokeStyle = col;
   g.fillStyle = col;
@@ -270,6 +316,22 @@ function fig(g, x, y, s, ang, face, col, kind, o = {}) {
     g.lineTo(hx + 5.5, -23);
     g.closePath();
     g.fill();
+  }
+  if (o.hat === 'kettle') {
+    // an iron kettle hat with a brim, and a feather from archer training level 7
+    if (o.plume) {
+      g.strokeStyle = '#8a3a34';
+      g.lineWidth = 1.8;
+      g.beginPath();
+      g.moveTo(hx - 2, -25);
+      g.quadraticCurveTo(hx - 7, -32, hx - 13, -29);
+      g.stroke();
+    }
+    g.fillStyle = '#5c606a';
+    g.beginPath();
+    g.arc(hx, -21.5, 6.2, PI, 0);
+    g.fill();
+    g.fillRect(hx - 9, -22, 18, 2);
   }
   if (o.hat === 'cap') {
     g.fillStyle = '#3b3530';

@@ -5,6 +5,14 @@
 
 const NEWS = [
   {
+    v: '1.5.5',
+    items: [
+      'Life at camp: between nights your garrison gathers round a fire in the yard. Archers warm their hands while one keeps watch, the knight sharpens a sword, the cleric blesses the fire and villagers stroll about, more of them as the keep grows.',
+      'Raising the keep is a sight now: scaffolding goes up, workers hammer away, the new keep rises behind it in a cloud of dust and the scaffolding comes down.',
+      'Upgrades show on the keep: archer training gives your archers quivers, iron hats, tabards and feathers, and flies a pennant for every two levels; boiling oil gets a brazier and steams; the catapult gets a pile of boulders; the mage tower glows brighter with every level.',
+    ],
+  },
+  {
     v: '1.5.4',
     items: [
       'The first camp is a real camp now: a fenced yard with a crackling camp fire, and your archer keeps watch from a lookout step behind a stake fence.',

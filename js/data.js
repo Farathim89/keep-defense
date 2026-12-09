@@ -40,7 +40,7 @@ const ARCH = [
   [...A4, [390, 410]],
 ];
 // The camp fire in the yard of the first two stages (x; the flames are live, see drawCampfire)
-const CAMPFIRE = [16, 14, null, null, null, null];
+const CAMPFIRE = [16, 30, null, null, null, null];
 // Chimney smoke spots per stage
 const CHIM = [
   [
@@ -49,7 +49,7 @@ const CHIM = [
   ],
   [
     [142, 446],
-    [14, 582],
+    [30, 582],
   ],
   [[60, 492]],
   [[48, 504]],

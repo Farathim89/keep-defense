@@ -332,16 +332,16 @@ function buy(id) {
   S.gold -= it.c;
   AU.play('buy');
   if (id === 'keep') {
+    const oldC = castleC,
+      oldF = castleF;
     S.lvl++;
     S.maxHp = hpFor(S.lvl);
     S.hp = S.maxHp;
     castleC = drawCastle();
+    startBuild(oldC, oldF); // scaffolding, dust and hammering (yard.js)
     buildDef();
     rangerReset(); // the ranger moves up to the new wall
     clericReset();
-    AU.play('build');
-    S.shake = 5;
-    for (let i = 0; i < 40; i++) dust(rand(20, LV[S.lvl].wall), GY - rand(0, 160), 1);
     S.banner = {
       t: 'The ' + LV[S.lvl].name + ' rises',
       sub: 'Your people build through the night',

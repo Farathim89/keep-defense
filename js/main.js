@@ -34,7 +34,7 @@ function frame(now) {
   AU.amb(
     dt,
     AU.mood === 'calm',
-    S.mode === 'menu' ? 0 : TORCH[S.lvl].length + (CAMPFIRE[S.lvl] != null ? 3 : 0),
+    S.mode === 'menu' ? 0 : TORCH[S.lvl].length + (CAMPFIRE[S.lvl] != null || S.mode === 'shop' ? 3 : 0),
     S.fires.length,
   );
   if (!S.paused) {

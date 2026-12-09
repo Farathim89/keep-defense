@@ -263,7 +263,8 @@ function render() {
   drawWeatherBack(g);
   g.save();
   if (S.shake > 0) g.translate(rand(-S.shake, S.shake), rand(-S.shake, S.shake) * 0.6);
-  g.drawImage(castleC, 0, 0, W, H);
+  if (S.build) drawBuild(g);
+  else g.drawImage(castleC, 0, 0, W, H);
   const wl = LV[S.lvl].wall;
   for (const [x, y] of BAN[S.lvl]) {
     if (S.cata && S.lvl >= 4 && x === 148) continue;
@@ -281,6 +282,7 @@ function render() {
   }
   for (const [x, y, pole] of TORCH[S.lvl]) drawTorch(g, x, y, pole);
   if (CAMPFIRE[S.lvl] != null) drawCampfire(g, CAMPFIRE[S.lvl]);
+  drawUpgrades(g);
   if (S.cata && S.lvl >= 4) {
     const [x, y] = CATA;
     g.fillStyle = '#2b231b';
@@ -315,7 +317,9 @@ function render() {
     }
     g.restore();
   }
-  for (const d of S.def) fig(g, d.x, d.y, 0.82, 0, 1, '#a89d86', 'shoot', { k: d.k, wpn: 'bow' });
+  // at camp only the first post keeps watch (the rest are at the fire: drawYard); nobody while building
+  for (const d of S.build ? [] : atCamp() ? S.def.slice(0, 1) : S.def)
+    fig(g, d.x, d.y, 0.82, 0, 1, '#a89d86', 'shoot', { ...archerKit(), k: d.k });
   if (S.mage) {
     const ch = S.mode === 'play' ? clamp(1 - S.mageT / 1.2, 0, 1) : 0;
     fig(g, MAGE[0], MAGE[1], 0.85, 0, 1, '#9c96b8', 'cast', {
@@ -327,9 +331,11 @@ function render() {
     });
   }
   drawCleric(g);
-  drawRanger(g);
+  if (!S.build) drawRanger(g);
+  drawYard(g);
   // battlements and fences in front of the defenders
-  if (castleF) g.drawImage(castleF, 0, 0, W, H);
+  if (castleF && !S.build) g.drawImage(castleF, 0, 0, W, H);
+  drawScaffold(g);
   if (S.oil && OILP[S.lvl]) {
     const [x, y] = OILP[S.lvl];
     g.fillStyle = 'rgba(190,110,50,.5)';

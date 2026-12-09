@@ -304,6 +304,7 @@ function buildWave(n) {
   return q;
 }
 function startNight() {
+  S.build = null; // a keep still going up is finished at once
   S.night++;
   S.q = buildWave(S.night);
   S.blood = bloodFor(S.night) ? 1 : 0;

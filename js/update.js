@@ -20,6 +20,7 @@ function update(dt) {
     for (const [x, y] of CHIM[S.lvl])
       part(x + rand(-2, 2), y, rand(3, 9), rand(-24, -14), 4, 4, '85,92,106', 'smoke');
   }
+  yardUpdate(dt);
   const ratio = S.hp / S.maxHp;
   if (ratio < 0.5 && rand() < dt * 8 * (1 - ratio)) {
     const [x, y] = ARCH[S.lvl][Math.floor(rand(ARCH[S.lvl].length))];
