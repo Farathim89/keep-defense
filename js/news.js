@@ -5,6 +5,14 @@
 
 const NEWS = [
   {
+    v: '1.5.8',
+    items: [
+      "The harvest festival's travelling merchant now comes with the covered cart, hung with bunting, the rare wares laid out on a trestle table.",
+      'Camp life you can hear: villagers murmur round the yard, doors slam as they hide from the horde, a rooster crows at dawn and the village cheers, and the pedlar rings a hand bell while the cart is at your gate.',
+      "Fix: the knight's whetstone no longer throws sparks in the yard during a battle.",
+    ],
+  },
+  {
     v: '1.5.7',
     items: [
       'Villagers react to the siege: they run inside when the first raiders come into sight, and come back out cheering at dawn.',

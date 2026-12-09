@@ -25,6 +25,7 @@ function startDawn(next) {
     })),
   };
   S.mode = 'dawn';
+  campSnd.bell = 1.5; // the pedlar rings as the camp opens
   folkDawn(); // the villagers come back out (yard.js)
   show(null);
 }
@@ -52,6 +53,9 @@ function dawnUpdate(dt) {
     if (Math.floor(t0 * 9) !== Math.floor(d.t * 9)) AU.play('coin');
     if (rand() < dt * 16) d.coins.push({ x: rand(LV[S.lvl].wall + 60, 980), y: GY - rand(0, 30), t: 0 });
   }
+  // a rooster somewhere in the village, then the villagers cheer as they come back out
+  if (t0 < 0.3 && d.t >= 0.3) AU.play('rooster');
+  if (t0 < 1 && d.t >= 1) AU.play('hurrah');
   for (const c of d.coins) c.t += dt * 1.25;
   d.coins = d.coins.filter(c => c.t < 1);
   for (const r of d.retreat) {

@@ -118,6 +118,7 @@ const SCAF_TOP = [480, 430, 400, 380, 340, 340];
 const atCamp = () => S.mode === 'shop';
 let FOLK = [],
   folkLvl = -1;
+const campSnd = { talk: 3, bell: 1.5 }; // seconds to the next murmur and bell at camp
 
 // Villagers: a mix of looks, each strolling the yard and stopping now and then
 function folkReset() {
@@ -183,7 +184,10 @@ function yardUpdate(dt) {
       f.face = -1;
       f.x -= f.spd2 * dt;
       f.ph += dt * 11;
-      if (f.x < -14) f.in = true;
+      if (f.x < -14) {
+        f.in = true;
+        AU.play('door', 0.7); // the door slams behind them
+      }
       continue;
     }
     if (f.home != null) {
@@ -209,6 +213,16 @@ function yardUpdate(dt) {
       f.face *= -1;
     }
     if (rand() < dt * 0.25) f.rest = rand(1.5, 4.5);
+  }
+  if (!atCamp()) return;
+  // camp sounds: villagers murmuring now and then, and the pedlar ringing a hand bell while the cart is here
+  if (FOLK.length && (campSnd.talk -= dt) <= 0) {
+    campSnd.talk = rand(5, 11);
+    AU.play('chatter', 0.8);
+  }
+  if ((S.deal || S.fest === 1) && (campSnd.bell -= dt) <= 0) {
+    campSnd.bell = rand(16, 28);
+    AU.play('bell', 0.7);
   }
   // sparks off the knight's whetstone
   if (S.knight && rand() < dt * 1.6) {
@@ -252,7 +266,7 @@ function drawYard(g) {
   }
   if (!atCamp()) return;
   const Y = YARD[S.lvl];
-  if (S.deal) drawPedlar(g);
+  if (S.deal || S.fest === 1) drawPedlar(g, S.fest === 1);
   if (CAMPFIRE[S.lvl] == null) {
     firePit(g, Y.fire);
     drawCampfire(g, Y.fire);
@@ -293,9 +307,10 @@ function drawYard(g) {
 }
 
 // The pedlar: on some nights a covered cart stands before the gate at camp, with a deal on one thing in the
-// shop (S.deal, see rollDeal in shop.js)
-function drawPedlar(g) {
-  const x = LV[S.lvl].wall + 96,
+// shop (S.deal, see rollDeal in shop.js). At the harvest festival (fest) the same cart is the travelling
+// merchant's, parked past the lantern pole, hung with bunting, with the rare wares out on a trestle table.
+function drawPedlar(g, fest) {
+  const x = LV[S.lvl].wall + (fest ? 200 : 96),
     y = GY;
   // the bed and the canvas cover with its hoops
   g.fillStyle = '#4a3a2c';
@@ -354,6 +369,61 @@ function drawPedlar(g) {
   g.fillRect(x - 42, y - 44, 4, 6);
   // the pedlar
   fig(g, x - 52, y, 0.86, 0, 1, '#a69a84', 'stand', { robe: '#5a3f4a', hat: 'cap', t: T });
+  if (!fest) return;
+  // bunting from the lantern pole over the cart to a pole by the shafts
+  g.fillStyle = '#3a2e24';
+  g.fillRect(x + 57, y - 44, 2.4, 44);
+  g.strokeStyle = 'rgba(40,36,34,.8)';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(x - 38, y - 46);
+  g.quadraticCurveTo(x + 10, y - 34, x + 58, y - 44);
+  g.stroke();
+  for (let i = 1; i < 10; i++) {
+    const t = i / 10,
+      bx = (1 - t) * (1 - t) * (x - 38) + 2 * (1 - t) * t * (x + 10) + t * t * (x + 58),
+      by = (1 - t) * (1 - t) * (y - 46) + 2 * (1 - t) * t * (y - 34) + t * t * (y - 44),
+      sw = Math.sin(T * 2.4 + i) * 0.8;
+    g.fillStyle = ['#b06a5a', '#c9a86a', '#8fae95', look('ban')[2]][i % 4];
+    g.beginPath();
+    g.moveTo(bx - 3, by);
+    g.lineTo(bx + 3, by);
+    g.lineTo(bx + sw, by + 7);
+    g.fill();
+  }
+  // the trestle table of rare wares
+  const tx = x + 66;
+  g.strokeStyle = '#3a2e24';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(tx + 3, y);
+  g.lineTo(tx + 9, y - 15);
+  g.moveTo(tx + 33, y);
+  g.lineTo(tx + 27, y - 15);
+  g.stroke();
+  g.fillStyle = '#5a4634';
+  g.fillRect(tx, y - 17, 36, 3);
+  g.fillStyle = '#7a3a34';
+  g.fillRect(tx + 2, y - 15, 32, 4);
+  // a bottle, a little gilt chest, a scroll and a glowing jar
+  g.fillStyle = '#6a3a4a';
+  g.fillRect(tx + 4, y - 25, 4, 8);
+  g.fillRect(tx + 5, y - 28, 2, 3);
+  g.fillStyle = '#8a6a34';
+  g.fillRect(tx + 11, y - 23, 9, 6);
+  g.fillStyle = '#c9a86a';
+  g.fillRect(tx + 11, y - 21, 9, 1.2);
+  g.fillStyle = '#d2c6a6';
+  g.fillRect(tx + 22, y - 20, 6, 3);
+  const jg = g.createRadialGradient(tx + 32, y - 22, 0, tx + 32, y - 22, 9 + Math.sin(T * 3) * 1.5);
+  jg.addColorStop(0, 'rgba(157,149,208,.55)');
+  jg.addColorStop(1, 'rgba(157,149,208,0)');
+  g.fillStyle = jg;
+  g.fillRect(tx + 20, y - 34, 24, 24);
+  g.fillStyle = '#9d95d0';
+  g.beginPath();
+  g.arc(tx + 32, y - 21, 3.4, 0, 7);
+  g.fill();
 }
 
 // Upgrades on the keep that are drawn live: pennants, the oil brazier, the boulder pile, the mage's glow

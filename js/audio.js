@@ -655,9 +655,9 @@ const AU = {
     this.last[k] = t;
     return true;
   },
-  noise(dur, f, v, type = 'lowpass', q = 1) {
+  noise(dur, f, v, type = 'lowpass', q = 1, off = 0) {
     const a = this.a,
-      t = a.currentTime,
+      t = a.currentTime + off,
       s = a.createBufferSource(),
       fl = a.createBiquadFilter(),
       g = a.createGain();
@@ -687,6 +687,58 @@ const AU = {
     g.connect(this.fx);
     o.start(t);
     o.stop(t + dur);
+  },
+  // A tone that starts after `off` seconds with a short attack: for bells, calls and voices
+  toneAt(off, f1, f2, dur, v, w = 'sine', atk = 0.005) {
+    const a = this.a,
+      t = a.currentTime + off,
+      o = a.createOscillator(),
+      g = a.createGain();
+    o.type = w;
+    o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(v, t + atk);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g);
+    g.connect(this.fx);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  },
+  // A rooster far off in the village at dawn: four calls, rising and falling, nasal through a band-pass
+  crow(v) {
+    const a = this.a,
+      t0 = a.currentTime + 0.05,
+      bp = a.createBiquadFilter(),
+      out = a.createGain();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1500;
+    bp.Q.value = 1.5;
+    out.gain.value = 0.045 * v;
+    bp.connect(out);
+    out.connect(this.fx);
+    for (const [at, dur, f1, f2, f3] of [
+      [0, 0.13, 540, 720, 690],
+      [0.16, 0.1, 640, 700, 660],
+      [0.29, 0.12, 660, 770, 740],
+      [0.45, 0.6, 770, 830, 520],
+    ]) {
+      const t = t0 + at,
+        o = a.createOscillator(),
+        g = a.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f1, t);
+      o.frequency.linearRampToValueAtTime(f2, t + dur * 0.3);
+      o.frequency.linearRampToValueAtTime(f3, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(1, t + 0.02);
+      g.gain.setValueAtTime(1, t + dur * 0.7);
+      g.gain.linearRampToValueAtTime(0.0001, t + dur);
+      o.connect(g);
+      g.connect(bp);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+    }
   },
   play(k, v = 1) {
     if (
@@ -721,6 +773,11 @@ const AU = {
           fuse: 0.3,
           ignite: 0.25,
           thunder: 2,
+          door: 0.12,
+          rooster: 3,
+          bell: 0.8,
+          chatter: 0.5,
+          hurrah: 1,
         }[k] || 0.05,
       )
     )
@@ -826,6 +883,44 @@ const AU = {
         break;
       case 'thunder':
         this.thunder(v);
+        break;
+      // camp life: a door slamming as a villager hides, the rooster at dawn, the pedlar's hand bell,
+      // villagers murmuring round the yard and cheering when the horde falls back
+      case 'door':
+        this.noise(0.14, 260, 0.2 * v);
+        this.tone(110, 70, 0.12, 0.1 * v, 'triangle');
+        this.toneAt(0.07, 1500, 1200, 0.03, 0.012 * v, 'square');
+        break;
+      case 'rooster':
+        this.crow(v);
+        break;
+      case 'bell':
+        for (const s of [0, 0.19, 0.38])
+          for (const [m, a] of [
+            [1, 0.026],
+            [2.76, 0.011],
+            [5.4, 0.005],
+          ])
+            this.toneAt(s, 1020 * m, 1012 * m, 0.9, a * v, 'sine', 0.002);
+        break;
+      case 'chatter':
+        for (let i = 0, n = 3 + Math.floor(rand(4)), at = 0; i < n; i++, at += rand(0.1, 0.19)) {
+          this.noise(0.09, rand(500, 1200), 0.035 * v, 'bandpass', 5, at);
+          this.toneAt(at, rand(150, 240), rand(130, 220), 0.09, 0.006 * v, 'triangle', 0.02);
+        }
+        break;
+      case 'hurrah':
+        this.noise(0.8, 950, 0.07 * v, 'bandpass', 0.8, 0.05);
+        for (let i = 0; i < 6; i++)
+          this.toneAt(
+            rand(0, 0.2),
+            rand(240, 420),
+            rand(380, 600),
+            rand(0.4, 0.7),
+            0.007 * v,
+            'sawtooth',
+            0.06,
+          );
         break;
     }
   },
