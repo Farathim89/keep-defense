@@ -141,7 +141,7 @@ const TYPES = {
   },
   archer: { hp: 16, spd: 34, dmg: 3, rate: 2.8, gold: 8, size: 1, wpn: 'bow', col: '#7d889d', mass: 1 },
   brute: { hp: 70, spd: 24, dmg: 6, rate: 1.7, gold: 15, size: 1.35, wpn: 'club', col: '#6c778c', mass: 2.2 },
-  giant: { hp: 380, spd: 14, dmg: 14, rate: 2.4, gold: 80, size: 2.4, wpn: 'club', col: '#5d6880', mass: 99 },
+  giant: { hp: 380, spd: 14, dmg: 12, rate: 2.4, gold: 80, size: 2.4, wpn: 'club', col: '#5d6880', mass: 99 },
   shield: {
     hp: 30,
     spd: 30,
@@ -166,10 +166,10 @@ const TYPES = {
   },
   bat: { hp: 8, spd: 95, dmg: 1, rate: 1, gold: 4, size: 0.5, wpn: null, col: '#646a80', mass: 0.4 },
   ram: {
-    hp: 1200,
+    hp: 850,
     spd: 12,
-    dmg: 30,
-    rate: 3,
+    dmg: 17,
+    rate: 3.4,
     gold: 250,
     size: 2.2,
     wpn: null,
@@ -181,7 +181,7 @@ const TYPES = {
     hp: 800,
     spd: 20,
     dmg: 8,
-    rate: 3.6,
+    rate: 4.6,
     gold: 250,
     size: 1.3,
     wpn: null,
@@ -389,4 +389,6 @@ const KEEP = [
   'cBless',
   'cHymn',
   'cPerks',
+  'deal',
+  'dealSold',
 ];

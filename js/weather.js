@@ -12,7 +12,7 @@ const WEATHER = {
 };
 
 // Blood moon nights: a rare event from night 7 on, never on a boss or giant night (every 5th), never two
-// in a row. 60% more raiders, each worth double gold. Picked from the night number, like the weather.
+// in a row. 45% more raiders, each worth double gold. Picked from the night number, like the weather.
 function bloodRoll(n) {
   if (n < 7 || n % 5 === 0) return false;
   let r = Math.sin(n * 91.17 + 3.31) * 15731.743;

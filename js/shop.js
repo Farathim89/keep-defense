@@ -1,7 +1,33 @@
 // Keep Defense: shop.js
 // The camp shop between nights: what is for sale, the shop panel and buying.
 
+// The pedlar's deal (S.deal): 30% off one thing in the shop, once (S.dealSold once it is bought)
+const DEAL_OFF = 0.3,
+  SHOP_TABS = ['keep', 'def', 'spell', 'knight', 'ranger', 'cleric'];
 function items(tab = S.shopTab) {
+  const l = itemsRaw(tab);
+  for (const it of l)
+    if (it.id === S.deal && !S.dealSold && it.c != null && !it.opts) {
+      it.was = it.c;
+      it.c = Math.round(it.c * (1 - DEAL_OFF));
+    }
+  return l;
+}
+// After a night (not the festival's), a pedlar may stop at the gate: from night 3, three nights in ten
+function rollDeal() {
+  S.deal = null;
+  S.dealSold = 0;
+  if (S.night < 3 || rand() > 0.3) return;
+  const can = SHOP_TABS.flatMap(itemsRaw).filter(
+    it => it.c != null && !it.opts && it.id !== 'keep' && it.id !== 'repair',
+  );
+  if (can.length) S.deal = can[Math.floor(rand(can.length))].id;
+}
+const dealItem = () =>
+  S.deal && !S.dealSold ? SHOP_TABS.flatMap(items).find(it => it.id === S.deal && it.was) : null;
+const dealTab = () => SHOP_TABS.find(t => dealItem() && items(t).some(it => it.id === S.deal && it.was));
+
+function itemsRaw(tab) {
   const N = LV[S.lvl + 1],
     slots = ARCH[S.lvl].length,
     miss = Math.ceil(S.maxHp - S.hp),
@@ -286,13 +312,16 @@ function items(tab = S.shopTab) {
 }
 function renderShop() {
   const el = $('pShop'),
-    tab = (id, l) => `<button class="tab${S.shopTab === id ? ' on' : ''}" data-tab="${id}">${l}</button>`;
-  el.innerHTML = `<h2>Night ${S.night} survived</h2><p class="sub">The raiders fall back to the hills. You earn ${S.lastBonus} gold for holding${S.lastTax ? ` (${S.lastTax} of it town tax)` : ''}. ${S.kills} slain so far · ${DIFF[S.diff].name} · progress saved.</p>
+    dt = dealTab(),
+    tab = (id, l) =>
+      `<button class="tab${S.shopTab === id ? ' on' : ''}" data-tab="${id}">${l}${dt === id ? ' <span class="dealtag">deal</span>' : ''}</button>`,
+    deal = dealItem();
+  el.innerHTML = `<h2>Night ${S.night} survived</h2><p class="sub">The raiders fall back to the hills. You earn ${S.lastBonus} gold for holding${S.lastTax ? ` (${S.lastTax} of it town tax)` : ''}. ${S.kills} slain so far · ${DIFF[S.diff].name} · progress saved.</p>${deal ? `<p class="sub pedlar">A pedlar has pulled up at your gate: <b>${deal.h}</b> for ${deal.c} gold instead of ${deal.was}, while the cart is here.</p>` : ''}
  <div class="tabs">${tab('keep', 'Keep & Garrison')}${tab('def', 'Defences')}${tab('spell', 'Spells')}${tab('knight', 'Knight' + (kPerkDue() ? ' ★' : ''))}${tab('ranger', 'Ranger' + (rPerkDue() ? ' ★' : ''))}${tab('cleric', 'Cleric' + (cPerkDue() ? ' ★' : ''))}</div>
  <div class="grid">${items()
    .map(
      it =>
-       `<div class="card"><h3>${it.h}</h3><p>${it.p}</p>${it.opts ? `<span class="opts">${it.opts.map(o => `<button data-perk="${o[0]}">${o[1]}</button>`).join('')}</span>` : it.c == null ? '' : `<button data-id="${it.id}" ${S.gold < it.c ? 'disabled' : ''}>${it.lbl ? it.lbl + ' · ' : ''}${it.c} gold</button>`}</div>`,
+       `<div class="card${it.was ? ' deal' : ''}"><h3>${it.h}</h3>${it.was ? `<span class="dealtag">Pedlar's deal · was ${it.was}</span>` : ''}<p>${it.p}</p>${it.opts ? `<span class="opts">${it.opts.map(o => `<button data-perk="${o[0]}">${o[1]}</button>`).join('')}</span>` : it.c == null ? '' : `<button data-id="${it.id}" ${S.gold < it.c ? 'disabled' : ''}>${it.lbl ? it.lbl + ' · ' : ''}${it.c} gold</button>`}</div>`,
    )
    .join('')}</div>
  <div class="row"><span class="gold">${S.gold} gold</span><span style="display:flex;gap:10px"><button class="ghost" id="bShopQuit">Main Menu</button><button class="ghost" id="bShopTree">Upgrade Tree</button><button class="ghost" id="bShopSet">Settings</button><button class="big" id="bNext">Face Night ${S.night + 1}</button></span></div>`;
@@ -330,6 +359,7 @@ function buy(id) {
   ].find(i => i.id === id);
   if (!it || it.c == null || S.gold < it.c) return;
   S.gold -= it.c;
+  if (it.was) S.dealSold = 1; // the pedlar's deal is for one purchase
   AU.play('buy');
   if (id === 'keep') {
     const oldC = castleC,

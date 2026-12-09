@@ -708,6 +708,19 @@ input.name {
   grid-template-columns: 1fr;
   margin-top: 14px;
 }
+/* the pedlar's deal: a gilded card and a little tag */
+.card.deal {
+  border-color: #6b5a34;
+}
+.dealtag {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sub.pedlar b {
+  color: var(--gold);
+}
 .card .done {
   color: var(--gold);
   font-size: 14px;

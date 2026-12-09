@@ -85,10 +85,16 @@ function spawn(type) {
     D = DIFF[S.diff],
     n = S.night - 1,
     late = Math.max(0, S.night - 10) ** 2,
-    bat = type === 'bat';
+    bat = type === 'bat',
+    big = t.mass >= 50 || t.boss,
+    // giants get only half of a difficulty's extra health and damage, bosses a quarter (on Hard they were
+    // walls of their own that toppled most keeps on their night)
+    df = t.boss ? 0.25 : big ? 0.5 : 1,
+    dh = 1 + (D.hp - 1) * df,
+    dd = 1 + (D.dmg - 1) * df;
   const m =
-    (t.mass >= 50 || t.boss ? 1 + 0.07 * n + 0.012 * Math.min(late, 400) : 1 + 0.14 * n + 0.04 * late) *
-    D.hp *
+    (big ? 1 + 0.07 * n + 0.012 * Math.min(late, 400) : 1 + 0.14 * n + 0.04 * late) *
+    dh *
     (S.night > 30 ? 1 + 0.03 * (S.night - 30) : 1);
   S.enemies.push({
     type,
@@ -100,7 +106,7 @@ function spawn(type) {
     vy: 0,
     hp: t.hp * m,
     max: t.hp * m,
-    dmg: t.dmg * (1 + 0.06 * n + 0.004 * (t.mass >= 50 || t.boss ? Math.min(late, 400) : late)) * D.dmg,
+    dmg: t.dmg * (1 + 0.06 * n + 0.004 * (big ? Math.min(late, 400) : late)) * dd,
     state: bat ? 'fly' : 'walk',
     ph: rand(7),
     ang: 0,
@@ -233,12 +239,12 @@ function rally(e) {
 function necroAct(e) {
   const cs = S.enemies
     .filter(o => o.dead && o.state === 'corpse' && o.t.mass < 50 && o.type !== 'bat' && o.fade > 0.25)
-    .slice(0, 3);
+    .slice(0, S.diff === 'hard' ? 2 : 3); // on Hard the raised already hit harder, so fewer rise at once
   if (cs.length) {
     for (const o of cs) {
       o.dead = false;
       o.raised = true;
-      o.hp = o.max * 0.6;
+      o.hp = o.max * 0.5;
       o.state = 'getup';
       o.stun = 0.8;
       o.fade = 1;
@@ -306,14 +312,15 @@ function buildWave(n) {
 function startNight() {
   S.build = null; // a keep still going up is finished at once
   S.dawn = null;
+  S.deal = null; // the pedlar moves on
   S.n0 = { gold: S.gold, kills: S.kills }; // for the tally at dawn
   S.night++;
   S.q = buildWave(S.night);
   S.blood = bloodFor(S.night) ? 1 : 0;
   if (S.blood) {
-    // a blood moon: 60% more raiders mixed into the wave (no extra giants or bosses)
+    // a blood moon: 45% more raiders mixed into the wave (30% on Hard, already a bigger wave; no extra giants or bosses)
     const extra = buildWave(S.night).filter(t => t !== 'giant' && !TYPES[t].boss);
-    extra.length = Math.round(extra.length * 0.6);
+    extra.length = Math.round(extra.length * (S.diff === 'hard' ? 0.3 : 0.45));
     for (const t of extra) S.q.splice(1 + Math.floor(rand(S.q.length)), 0, t);
   }
   S.spawnT = 2;
@@ -402,6 +409,8 @@ function endNight() {
     show('pWin');
     return;
   }
+  if (fest) S.deal = null;
+  else rollDeal(); // a pedlar may stop at the gate (shop.js)
   startDawn(fest ? 'fest' : 'shop'); // dawn.js, then the camp or the harvest festival
 }
 function gameOver() {

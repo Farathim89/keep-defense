@@ -25,6 +25,7 @@ function startDawn(next) {
     })),
   };
   S.mode = 'dawn';
+  folkDawn(); // the villagers come back out (yard.js)
   show(null);
 }
 function endDawn() {

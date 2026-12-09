@@ -137,6 +137,17 @@ function folkReset() {
   }));
 }
 
+// At dawn the villagers who hid come back out of the keep and cheer
+function folkDawn() {
+  FOLK.forEach((f, i) => {
+    if (f.in || f.flee) {
+      f.x = -16 - i * 26;
+      f.home = rand(...f.w);
+    }
+    f.in = f.flee = false;
+  });
+}
+
 function yardUpdate(dt) {
   if (S.build) {
     const b = S.build,
@@ -157,10 +168,36 @@ function yardUpdate(dt) {
     const [x, y] = OILP[S.lvl];
     part(x + rand(-4, 4), y - 10, rand(-4, 4), rand(-22, -12), 1.6, 3, '150,156,168', 'smoke');
   }
-  if (!atCamp()) return;
   if (folkLvl !== S.lvl || FOLK.length !== YARD[S.lvl].folk) folkReset();
+  // villagers stay out at nightfall until the first raiders come into sight, then run for the keep's doors
+  // (off to the left)
+  const near = S.mode === 'play' && S.enemies.some(e => !e.dead && e.x < W - 60);
   for (const f of FOLK) {
     const [a, b] = f.w;
+    if (f.in) continue;
+    if (near && !f.flee) {
+      f.flee = true;
+      f.spd2 = rand(62, 80);
+    }
+    if (f.flee) {
+      f.face = -1;
+      f.x -= f.spd2 * dt;
+      f.ph += dt * 11;
+      if (f.x < -14) f.in = true;
+      continue;
+    }
+    if (f.home != null) {
+      // back out at dawn, running to a spot in the yard to cheer
+      f.face = 1;
+      f.x += 58 * dt;
+      f.ph += dt * 10;
+      if (f.x >= f.home) {
+        f.x = f.home;
+        f.home = null;
+      }
+      continue;
+    }
+    if (!atCamp()) continue;
     if (f.rest > 0) {
       f.rest -= dt;
       continue;
@@ -196,18 +233,30 @@ function archerKit() {
 
 // The garrison and villagers in the yard at camp (drawn before the front layer of the keep)
 function drawYard(g) {
-  if (!atCamp() || S.build) return;
+  if (S.build) return;
+  for (const f of FOLK) {
+    if (f.in) continue;
+    const run = f.flee || f.home != null,
+      cheer = S.dawn && !run;
+    fig(
+      g,
+      f.x,
+      GY - (cheer ? Math.abs(Math.sin(T * 6 + f.ph)) * 3 : 0),
+      f.s,
+      0,
+      f.face,
+      f.col,
+      run ? 'run' : cheer ? 'cheer' : f.rest > 0 || !atCamp() ? 'stand' : 'walk',
+      { ph: f.ph, robe: f.robe, hat: f.cap ? 'cap' : null, t: T + f.ph },
+    );
+  }
+  if (!atCamp()) return;
   const Y = YARD[S.lvl];
+  if (S.deal) drawPedlar(g);
   if (CAMPFIRE[S.lvl] == null) {
     firePit(g, Y.fire);
     drawCampfire(g, Y.fire);
   }
-  for (const f of FOLK)
-    fig(g, f.x, GY, f.s, 0, f.face, f.col, f.rest > 0 ? 'stand' : 'walk', {
-      ph: f.ph,
-      robe: f.robe,
-      hat: f.cap ? 'cap' : null,
-    });
   // archers off duty: everyone but the first post's sentry
   S.def.slice(1).forEach((d, i) => {
     const seat = Y.seats[i];
@@ -241,6 +290,70 @@ function drawYard(g) {
       orb: (0.5 + Math.sin(T * 2) * 0.15) * (1 + 0.18 * S.cBless),
     });
   }
+}
+
+// The pedlar: on some nights a covered cart stands before the gate at camp, with a deal on one thing in the
+// shop (S.deal, see rollDeal in shop.js)
+function drawPedlar(g) {
+  const x = LV[S.lvl].wall + 96,
+    y = GY;
+  // the bed and the canvas cover with its hoops
+  g.fillStyle = '#4a3a2c';
+  g.fillRect(x - 30, y - 24, 56, 8);
+  g.fillStyle = '#a79e86';
+  g.beginPath();
+  g.moveTo(x - 30, y - 24);
+  g.bezierCurveTo(x - 30, y - 56, x + 26, y - 56, x + 26, y - 24);
+  g.fill();
+  g.strokeStyle = 'rgba(90,74,56,.5)';
+  g.lineWidth = 1.2;
+  for (const u of [-16, -2, 12]) {
+    g.beginPath();
+    g.moveTo(x + u, y - 24);
+    g.lineTo(x + u, y - 47 + Math.abs(u + 2) * 0.3);
+    g.stroke();
+  }
+  // a striped awning in the keep's colours
+  for (let i = 0; i < 5; i++) {
+    g.fillStyle = i % 2 ? '#d9cfb2' : look('ban')[2];
+    g.fillRect(x - 28 + i * 10.4, y - 28, 10.4, 5);
+  }
+  // wheels
+  g.strokeStyle = '#2e241c';
+  g.lineWidth = 2;
+  for (const wx of [x - 18, x + 14]) {
+    g.beginPath();
+    g.arc(wx, y - 9, 9, 0, 7);
+    g.moveTo(wx - 9, y - 9);
+    g.lineTo(wx + 9, y - 9);
+    g.moveTo(wx, y - 18);
+    g.lineTo(wx, y);
+    g.stroke();
+  }
+  // shafts resting on the ground
+  g.strokeStyle = '#4a3a2c';
+  g.lineWidth = 2.4;
+  g.beginPath();
+  g.moveTo(x + 26, y - 20);
+  g.lineTo(x + 54, y - 2);
+  g.stroke();
+  // a lantern on a pole, glowing
+  g.strokeStyle = '#3a2e24';
+  g.lineWidth = 1.6;
+  g.beginPath();
+  g.moveTo(x - 30, y - 24);
+  g.lineTo(x - 36, y - 46);
+  g.lineTo(x - 40, y - 46);
+  g.stroke();
+  const lg = g.createRadialGradient(x - 40, y - 40, 0, x - 40, y - 40, 28);
+  lg.addColorStop(0, 'rgba(255,190,110,.35)');
+  lg.addColorStop(1, 'rgba(255,190,110,0)');
+  g.fillStyle = lg;
+  g.fillRect(x - 68, y - 68, 56, 56);
+  g.fillStyle = '#e8b56a';
+  g.fillRect(x - 42, y - 44, 4, 6);
+  // the pedlar
+  fig(g, x - 52, y, 0.86, 0, 1, '#a69a84', 'stand', { robe: '#5a3f4a', hat: 'cap', t: T });
 }
 
 // Upgrades on the keep that are drawn live: pennants, the oil brazier, the boulder pile, the mage's glow

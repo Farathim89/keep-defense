@@ -5,6 +5,14 @@
 
 const NEWS = [
   {
+    v: '1.5.7',
+    items: [
+      'Villagers react to the siege: they run inside when the first raiders come into sight, and come back out cheering at dawn.',
+      "A pedlar's cart now and then: from night 3, about three nights in ten, a pedlar pulls up at your gate with 30% off one thing in the shop, for one purchase.",
+      "Smoother difficulty: the Siege Ram, giants, blood moons and the Necromancer no longer spike far above the nights around them. Bosses and giants get less of Hard mode's extra health and damage.",
+    ],
+  },
+  {
     v: '1.5.6',
     items: [
       'Dawn after every night: the sky warms behind the keep, the horde trudges off over the hills, your garrison cheers on the walls and the gold for holding the keep is counted into your purse. Click to skip straight to camp.',
